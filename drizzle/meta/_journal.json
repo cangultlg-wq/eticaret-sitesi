@@ -15,6 +15,13 @@
       "when": 1767564097523,
       "tag": "0001_lean_nico_minoru",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1767565715228,
+      "tag": "0002_swift_celestials",
+      "breakpoints": true
     }
   ]
 }

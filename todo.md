@@ -60,3 +60,20 @@
 - [x] Modern kart tasarımları (gölge, yuvarlatılmış köşeler)
 - [x] Dashboard istatistik kartları (güncel bakiye, toplam alınan ürün, vb.)
 - [x] Genel renk paletini güncelle (mavi tonları)
+
+
+## Kullanıcı Sidebar Navigasyonu (Yeni)
+- [x] Sol sidebar navigasyon bileşeni oluştur (UserSidebar.tsx)
+- [x] Menü öğeleri: Ana Sayfa, Sipariş Ver, Siparişlerim, Talimatlar, Kredi Ekle, Yükleme Geçmişi, Mali Geçmiş
+- [x] Sidebar'ı tüm kullanıcı sayfalarına entegre et
+- [x] Responsive tasarım (mobilde collapse)
+
+## Yeni Sayfalar
+- [x] Siparişlerim sayfası (Orders.tsx)
+- [x] Mali Geçmiş sayfası (FinancialHistory.tsx)
+- [x] Yükleme Geçmişi sayfası (LoadingHistory.tsx)
+- [x] Talimatlar sayfası (Instructions.tsx)
+
+## Veritabanı Güncellemeleri
+- [x] Orders tablosu (id, userId, items, totalAmount, status, createdAt)
+- [x] Transactions tablosu (id, userId, type, amount, description, createdAt)

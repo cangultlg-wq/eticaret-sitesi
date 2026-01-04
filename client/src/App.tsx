@@ -16,6 +16,11 @@ import AdminCategories from "./pages/admin/Categories";
 import AdminProducts from "./pages/admin/Products";
 import AdminUsers from "./pages/admin/Users";
 import AdminPayments from "./pages/admin/Payments";
+import UserHome from "./pages/UserHome";
+import Orders from "./pages/Orders";
+import FinancialHistory from "./pages/FinancialHistory";
+import LoadingHistory from "./pages/LoadingHistory";
+import Instructions from "./pages/Instructions";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -33,6 +38,11 @@ function Router() {
       <Route path="/admin/products" component={AdminProducts} />
       <Route path="/admin/users" component={AdminUsers} />
       <Route path="/admin/payments" component={AdminPayments} />
+      <Route path="/home" component={UserHome} />
+      <Route path="/orders" component={Orders} />
+      <Route path="/financial-history" component={FinancialHistory} />
+      <Route path="/loading-history" component={LoadingHistory} />
+      <Route path="/instructions" component={Instructions} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
