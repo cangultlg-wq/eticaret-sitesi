@@ -51,7 +51,7 @@ export default function UserSidebar() {
           <div className="flex items-center gap-2 cursor-pointer mb-4">
             <Sparkles className="h-6 w-6 text-primary" />
             <span className="text-xl font-bold text-sidebar-foreground">
-              E-Ticaret
+              JNZ PANEL
             </span>
           </div>
         </Link>
@@ -126,7 +126,7 @@ export default function UserSidebar() {
         <Link href="/">
           <div className="flex items-center gap-2 cursor-pointer">
             <Sparkles className="h-5 w-5 text-primary" />
-            <span className="font-bold text-foreground">E-Ticaret</span>
+            <span className="font-bold text-foreground">JNZ PANEL</span>
           </div>
         </Link>
         <button
