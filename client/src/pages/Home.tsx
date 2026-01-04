@@ -1,4 +1,5 @@
 import { useAuth } from "@/_core/hooks/useAuth";
+import UserSidebar from "@/components/UserSidebar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getLoginUrl } from "@/const";
@@ -26,7 +27,11 @@ export default function Home() {
   const featuredCategories = categories?.slice(0, 6) || [];
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="flex min-h-screen bg-background">
+      {/* Sidebar */}
+      {isAuthenticated && <UserSidebar />}
+
+      <div className="flex-1 flex flex-col">
       {/* Header */}
       <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
         <div className="container py-4 flex items-center justify-between">
@@ -78,6 +83,8 @@ export default function Home() {
         </div>
       </header>
 
+      {/* Main Content */}
+      <main className="flex-1">
       {/* Hero Section */}
       <section className="py-20 bg-gradient-to-br from-primary/10 via-background to-secondary/10">
         <div className="container">
@@ -224,6 +231,8 @@ export default function Home() {
           <p>&copy; 2026 E-Ticaret Platformu. Tüm hakları saklıdır.</p>
         </div>
       </footer>
+      </main>
+      </div>
     </div>
   );
 }

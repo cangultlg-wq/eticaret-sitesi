@@ -1,4 +1,5 @@
 import { useAuth } from "@/_core/hooks/useAuth";
+import UserSidebar from "@/components/UserSidebar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -50,7 +51,11 @@ export default function Products() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="flex min-h-screen bg-background">
+      {/* Sidebar */}
+      {isAuthenticated && <UserSidebar />}
+
+      <div className="flex-1 flex flex-col">
       {/* Header */}
       <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
         <div className="container py-4 flex items-center justify-between">
@@ -201,6 +206,7 @@ export default function Products() {
           <p>&copy; 2026 E-Ticaret Platformu. Tüm hakları saklıdır.</p>
         </div>
       </footer>
+      </div>
     </div>
   );
 }
