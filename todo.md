@@ -77,3 +77,11 @@
 ## Veritabanı Güncellemeleri
 - [x] Orders tablosu (id, userId, items, totalAmount, status, createdAt)
 - [x] Transactions tablosu (id, userId, type, amount, description, createdAt)
+
+
+## Alt Kategori Sistemi (Yeni)
+- [x] Veritabanı şemasına subcategories tablosu ekle
+- [ ] Backend API'lerine alt kategori CRUD işlemleri ekle
+- [ ] Admin panelinde alt kategori yönetimi sayfası oluştur
+- [ ] Ürün sayfasında alt kategorileri göster (istenirse aktif et)
+- [ ] Alt kategorilere göre ürün filtreleme ekle

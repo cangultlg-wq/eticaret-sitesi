@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { cartItems, carts, categories, Category, InsertCategory, InsertPaymentRequest, InsertProduct, paymentRequests, PaymentRequest, Product, products, InsertUser, users } from "../drizzle/schema";
+import { cartItems, carts, categories, Category, InsertCategory, InsertPaymentRequest, InsertProduct, paymentRequests, PaymentRequest, Product, products, InsertUser, users, subcategories, Subcategory, InsertSubcategory } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -124,6 +124,48 @@ export async function deleteCategory(id: number): Promise<void> {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   await db.delete(categories).where(eq(categories.id, id));
+}
+
+// ============================================
+// Alt Kategori İşlemleri
+// ============================================
+
+export async function getSubcategoriesByCategory(categoryId: number): Promise<Subcategory[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(subcategories).where(eq(subcategories.categoryId, categoryId)).orderBy(desc(subcategories.createdAt));
+}
+
+export async function getActiveSubcategoriesByCategory(categoryId: number): Promise<Subcategory[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(subcategories).where(and(eq(subcategories.categoryId, categoryId), eq(subcategories.isActive, "true"))).orderBy(desc(subcategories.createdAt));
+}
+
+export async function createSubcategory(subcategory: InsertSubcategory): Promise<Subcategory> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(subcategories).values(subcategory);
+  const inserted = await db.select().from(subcategories).where(eq(subcategories.id, Number(result[0].insertId))).limit(1);
+  return inserted[0]!;
+}
+
+export async function updateSubcategory(id: number, data: Partial<InsertSubcategory>): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(subcategories).set(data).where(eq(subcategories.id, id));
+}
+
+export async function deleteSubcategory(id: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(subcategories).where(eq(subcategories.id, id));
+}
+
+export async function toggleSubcategoryActive(id: number, isActive: boolean): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(subcategories).set({ isActive: isActive ? "true" : "false" }).where(eq(subcategories.id, id));
 }
 
 // ============================================

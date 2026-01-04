@@ -22,6 +22,13 @@
       "when": 1767565715228,
       "tag": "0002_swift_celestials",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1767568167551,
+      "tag": "0003_high_ser_duncan",
+      "breakpoints": true
     }
   ]
 }

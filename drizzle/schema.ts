@@ -42,6 +42,23 @@ export type Category = typeof categories.$inferSelect;
 export type InsertCategory = typeof categories.$inferInsert;
 
 /**
+ * Alt Kategoriler tablosu - Ana kategorilerin alt kategorilerini saklar
+ */
+export const subcategories = mysqlTable("subcategories", {
+  id: int("id").autoincrement().primaryKey(),
+  categoryId: int("categoryId").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  slug: varchar("slug", { length: 255 }).notNull().unique(),
+  description: text("description"),
+  imageUrl: text("imageUrl"),
+  isActive: mysqlEnum("isActive", ["true", "false"]).default("false").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Subcategory = typeof subcategories.$inferSelect;
+export type InsertSubcategory = typeof subcategories.$inferInsert;
+
+/**
  * Ürünler tablosu - Satışa sunulan ürünleri saklar
  */
 export const products = mysqlTable("products", {
