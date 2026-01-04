@@ -1,4 +1,5 @@
 import { useAuth } from "@/_core/hooks/useAuth";
+import UserSidebar from "@/components/UserSidebar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -68,44 +69,13 @@ export default function PaymentRequest() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      {/* Header */}
-      <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container py-4 flex items-center justify-between">
-          <Link href="/">
-            <div className="flex items-center gap-2 cursor-pointer">
-              <Sparkles className="h-6 w-6 text-primary" />
-              <span className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                E-Ticaret
-              </span>
-            </div>
-          </Link>
+    <div className="flex min-h-screen bg-background">
+      {/* Sidebar */}
+      {isAuthenticated && <UserSidebar />}
 
-          <nav className="flex items-center gap-4">
-            <Link href="/products">
-              <Button variant="ghost">Ürünler</Button>
-            </Link>
-            <Link href="/cart">
-              <Button variant="ghost" size="icon">
-                <ShoppingBag className="h-5 w-5" />
-              </Button>
-            </Link>
-            <Link href="/profile">
-              <Button variant="ghost" size="icon">
-                <User className="h-5 w-5" />
-              </Button>
-            </Link>
-            {user?.role === "admin" && (
-              <Link href="/admin">
-                <Button variant="outline">Admin Panel</Button>
-              </Link>
-            )}
-          </nav>
-        </div>
-      </header>
-
+      <div className="flex-1 flex flex-col">
       {/* Main Content */}
-      <main className="flex-1 py-12">
+      <main className="flex-1 py-12 md:ml-64">
         <div className="container max-w-2xl">
           <h1 className="text-4xl font-bold mb-8">Bakiye Yükleme</h1>
 
@@ -232,6 +202,7 @@ export default function PaymentRequest() {
           <p>&copy; 2026 E-Ticaret Platformu. Tüm hakları saklıdır.</p>
         </div>
       </footer>
+      </div>
     </div>
   );
 }
