@@ -85,3 +85,13 @@
 - [ ] Admin panelinde alt kategori yönetimi sayfası oluştur
 - [ ] Ürün sayfasında alt kategorileri göster (istenirse aktif et)
 - [ ] Alt kategorilere göre ürün filtreleme ekle
+
+
+## Alt Kategori Yönetimi (Manuel)
+- [x] Backend API'lerine alt kategori CRUD endpoint'leri ekle
+- [ ] Admin panelinde kategori detay modal/sayfası oluştur
+- [ ] Modal'da alt kategorileri listeleme
+- [ ] Modal'da alt kategori ekleme formu
+- [ ] Modal'da alt kategori düzenleme ve silme
+- [ ] Alt kategorileri aktif/pasif toggle
+- [ ] Ürün sayfasında alt kategorileri göster (sadece aktif olanlar)

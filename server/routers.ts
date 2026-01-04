@@ -39,6 +39,21 @@ export const appRouter = router({
       }),
   }),
 
+  // Alt Kategori API'leri (Public)
+  subcategories: router({
+    listByCategory: publicProcedure
+      .input(z.object({ categoryId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getSubcategoriesByCategory(input.categoryId);
+      }),
+    
+    listActive: publicProcedure
+      .input(z.object({ categoryId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getActiveSubcategoriesByCategory(input.categoryId);
+      }),
+  }),
+
   // Ürün API'leri (Public)
   products: router({
     list: publicProcedure
@@ -259,6 +274,61 @@ export const appRouter = router({
         .input(z.object({ id: z.number() }))
         .mutation(async ({ input }) => {
           await db.rejectPaymentRequest(input.id);
+          return { success: true };
+        }),
+    }),
+
+    // Alt Kategori Yönetimi
+    subcategories: router({
+      listByCategory: adminProcedure
+        .input(z.object({ categoryId: z.number() }))
+        .query(async ({ input }) => {
+          return await db.getSubcategoriesByCategory(input.categoryId);
+        }),
+      
+      create: adminProcedure
+        .input(z.object({
+          categoryId: z.number(),
+          name: z.string().min(1),
+          slug: z.string().min(1),
+          description: z.string().optional(),
+          imageUrl: z.string().optional(),
+        }))
+        .mutation(async ({ input }) => {
+          return await db.createSubcategory({
+            ...input,
+            isActive: "false",
+          });
+        }),
+      
+      update: adminProcedure
+        .input(z.object({
+          id: z.number(),
+          name: z.string().min(1).optional(),
+          slug: z.string().min(1).optional(),
+          description: z.string().optional(),
+          imageUrl: z.string().optional(),
+        }))
+        .mutation(async ({ input }) => {
+          const { id, ...data } = input;
+          await db.updateSubcategory(id, data);
+          return { success: true };
+        }),
+      
+      delete: adminProcedure
+        .input(z.object({ id: z.number() }))
+        .mutation(async ({ input }) => {
+          await db.deleteSubcategory(input.id);
+          return { success: true };
+        }),
+      
+      toggleActive: adminProcedure
+        .input(z.object({ 
+          id: z.number(),
+          isActive: z.boolean()
+        }))
+        .mutation(async ({ input }) => {
+          await db.toggleSubcategoryActive(input.id, input.isActive);
           return { success: true };
         }),
     }),
