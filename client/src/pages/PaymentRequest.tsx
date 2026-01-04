@@ -1,69 +1,25 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import UserSidebar from "@/components/UserSidebar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { getLoginUrl } from "@/const";
-import { trpc } from "@/lib/trpc";
-import { AlertCircle, CheckCircle, ExternalLink, ShoppingBag, Sparkles, User } from "lucide-react";
-import { useState } from "react";
-import { Link, useLocation } from "wouter";
-import { toast } from "sonner";
+import { MessageCircle } from "lucide-react";
+import { Link } from "wouter";
+
+const TELEGRAM_LINK = "https://t.me/tolgacangul";
 
 export default function PaymentRequest() {
-  const { user, isAuthenticated } = useAuth();
-  const [location] = useLocation();
-  const params = new URLSearchParams(location.split("?")[1]);
-  const amountParam = params.get("amount");
-
-  const [amount, setAmount] = useState(amountParam || "");
-  const [telegramUsername, setTelegramUsername] = useState("");
-  const [requestSent, setRequestSent] = useState(false);
-
-  const createRequestMutation = trpc.payment.createRequest.useMutation({
-    onSuccess: () => {
-      setRequestSent(true);
-      toast.success("Ödeme talebi oluşturuldu!");
-    },
-    onError: (error) => {
-      toast.error(error.message || "Talep oluşturulurken hata oluştu");
-    },
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    const numAmount = parseFloat(amount);
-    if (isNaN(numAmount) || numAmount <= 0) {
-      toast.error("Geçerli bir miktar girin");
-      return;
-    }
-
-    if (!telegramUsername.trim()) {
-      toast.error("Telegram kullanıcı adınızı girin");
-      return;
-    }
-
-    createRequestMutation.mutate({
-      amount: numAmount,
-      telegramUsername: telegramUsername.trim(),
-    });
-  };
-
-  const telegramUrl = telegramUsername 
-    ? `https://t.me/${telegramUsername.replace("@", "")}`
-    : "https://t.me/";
+  const { isAuthenticated } = useAuth();
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center">
-        <ShoppingBag className="h-16 w-16 text-muted-foreground mb-4" />
-        <h2 className="text-2xl font-bold mb-2">Bakiye yüklemek için giriş yapın</h2>
-        <a href={getLoginUrl()}>
-          <Button className="mt-4">Giriş Yap</Button>
-        </a>
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center space-y-6">
+          <h1 className="text-4xl font-bold">Kredi Eklemek İçin Giriş Yapın</h1>
+          <p className="text-muted-foreground">Bakiye yüklemek için giriş yapmalısınız</p>
+          <a href={getLoginUrl()}>
+            <Button size="lg">Giriş Yap</Button>
+          </a>
+        </div>
       </div>
     );
   }
@@ -74,134 +30,56 @@ export default function PaymentRequest() {
       {isAuthenticated && <UserSidebar />}
 
       <div className="flex-1 flex flex-col">
-      {/* Main Content */}
-      <main className="flex-1 py-12 md:ml-64">
-        <div className="container max-w-2xl">
-          <h1 className="text-4xl font-bold mb-8">Bakiye Yükleme</h1>
+        {/* Main Content */}
+        <main className="flex-1 md:ml-64 flex items-center justify-center py-12">
+          <div 
+            className="w-full h-full flex items-center justify-center relative overflow-hidden"
+            style={{
+              backgroundImage: `url('${TELEGRAM_LINK}')`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundAttachment: 'fixed'
+            }}
+          >
+            {/* Overlay */}
+            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
 
-          {!requestSent ? (
-            <Card>
-              <CardHeader>
-                <CardTitle>Bakiye Yükleme Talebi Oluştur</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <Alert>
-                    <AlertCircle className="h-4 w-4" />
-                    <AlertDescription>
-                      Bakiye yüklemek için aşağıdaki formu doldurun. Telegram kullanıcı adınızı
-                      girdikten sonra sizinle iletişime geçeceğiz ve ödeme detaylarını paylaşacağız.
-                    </AlertDescription>
-                  </Alert>
+            {/* Content */}
+            <div className="relative z-10 text-center space-y-8 px-4">
+              <div className="space-y-4">
+                <MessageCircle className="h-20 w-20 text-primary mx-auto" />
+                <h1 className="text-5xl font-bold text-white">Kredi Ekle</h1>
+              </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="amount">Yüklenecek Miktar (₺)</Label>
-                    <Input
-                      id="amount"
-                      type="number"
-                      step="0.01"
-                      min="0.01"
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
-                      placeholder="100.00"
-                      required
-                    />
-                  </div>
+              <div className="bg-white/10 backdrop-blur-md rounded-lg p-8 max-w-md mx-auto border border-white/20">
+                <p className="text-xl text-white mb-8 leading-relaxed">
+                  Ödeme Yapmak İçin Telegramdan İletişime Geçiniz
+                </p>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="telegram">Telegram Kullanıcı Adı</Label>
-                    <Input
-                      id="telegram"
-                      type="text"
-                      value={telegramUsername}
-                      onChange={(e) => setTelegramUsername(e.target.value)}
-                      placeholder="@kullaniciadi"
-                      required
-                    />
-                    <p className="text-sm text-muted-foreground">
-                      Telegram kullanıcı adınızı @ işareti ile birlikte girin
-                    </p>
-                  </div>
-
-                  <Button
-                    type="submit"
-                    className="w-full"
-                    size="lg"
-                    disabled={createRequestMutation.isPending}
+                <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
+                  <Button 
+                    size="lg" 
+                    className="w-full gap-2 bg-gradient-to-r from-primary to-secondary hover:shadow-lg transition-all"
                   >
-                    {createRequestMutation.isPending ? "Gönderiliyor..." : "Talep Oluştur"}
+                    <MessageCircle className="h-5 w-5" />
+                    Telegram'da İletişime Geç
                   </Button>
-                </form>
-              </CardContent>
-            </Card>
-          ) : (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-green-600 dark:text-green-400">
-                  <CheckCircle className="h-6 w-6" />
-                  Talep Başarıyla Oluşturuldu
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <Alert className="bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800">
-                  <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
-                  <AlertDescription className="text-green-800 dark:text-green-200">
-                    Bakiye yükleme talebiniz alındı. En kısa sürede Telegram üzerinden sizinle
-                    iletişime geçeceğiz.
-                  </AlertDescription>
-                </Alert>
+                </a>
+              </div>
 
-                <div className="space-y-4">
-                  <div className="p-4 bg-muted rounded-lg">
-                    <p className="text-sm text-muted-foreground mb-1">Talep Edilen Miktar</p>
-                    <p className="text-2xl font-bold text-primary">₺{parseFloat(amount).toFixed(2)}</p>
-                  </div>
+              <p className="text-white/70 text-sm max-w-md mx-auto">
+                Telegram üzerinden ödeme detaylarını paylaşacağız ve bakiyeniz hızlıca yüklenecektir.
+              </p>
+            </div>
+          </div>
+        </main>
 
-                  <div className="p-4 bg-muted rounded-lg">
-                    <p className="text-sm text-muted-foreground mb-1">Telegram Kullanıcı Adı</p>
-                    <p className="text-lg font-semibold">{telegramUsername}</p>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <a
-                    href={telegramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block"
-                  >
-                    <Button className="w-full" size="lg" variant="outline">
-                      <ExternalLink className="mr-2 h-5 w-5" />
-                      Telegram'ı Aç
-                    </Button>
-                  </a>
-
-                  <Link href="/profile">
-                    <Button className="w-full" size="lg">
-                      Profilime Dön
-                    </Button>
-                  </Link>
-                </div>
-
-                <Alert>
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertDescription>
-                    Ödemenizi yaptıktan sonra admin tarafından onaylanacak ve bakiyeniz
-                    hesabınıza yüklenecektir. Talep durumunuzu profilinizden takip edebilirsiniz.
-                  </AlertDescription>
-                </Alert>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      </main>
-
-      {/* Footer */}
-      <footer className="border-t border-border bg-card/50 py-8">
-        <div className="container text-center text-muted-foreground">
-          <p>&copy; 2026 E-Ticaret Platformu. Tüm hakları saklıdır.</p>
-        </div>
-      </footer>
+        {/* Footer */}
+        <footer className="border-t border-border bg-card/50 py-8">
+          <div className="container text-center text-muted-foreground">
+            <p>&copy; 2026 E-Ticaret Platformu. Tüm hakları saklıdır.</p>
+          </div>
+        </footer>
       </div>
     </div>
   );

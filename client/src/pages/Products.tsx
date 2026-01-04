@@ -2,21 +2,17 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import UserSidebar from "@/components/UserSidebar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { ShoppingBag, ShoppingCart, Sparkles, User } from "lucide-react";
+import { ShoppingCart, Sparkles } from "lucide-react";
 import { useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import { toast } from "sonner";
 
 export default function Products() {
   const { user, isAuthenticated } = useAuth();
-  const [location] = useLocation();
-  const params = new URLSearchParams(location.split("?")[1]);
-  const categorySlug = params.get("category");
-
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | undefined>();
+  const [expandedCategoryId, setExpandedCategoryId] = useState<number | undefined>();
 
   const { data: categories } = trpc.categories.list.useQuery();
   const { data: products, isLoading } = trpc.products.list.useQuery({
@@ -40,15 +36,32 @@ export default function Products() {
     addToCartMutation.mutate({ productId, quantity: 1 });
   };
 
-  // Set initial category from URL
-  useState(() => {
-    if (categorySlug && categories) {
-      const category = categories.find((c) => c.slug === categorySlug);
-      if (category) {
-        setSelectedCategoryId(category.id);
-      }
+  const handleCategoryClick = (categoryId: number) => {
+    if (expandedCategoryId === categoryId) {
+      setExpandedCategoryId(undefined);
+      setSelectedCategoryId(undefined);
+    } else {
+      setExpandedCategoryId(categoryId);
     }
-  });
+  };
+
+  const handleViewProducts = (categoryId: number) => {
+    setSelectedCategoryId(categoryId);
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center space-y-6">
+          <h1 className="text-4xl font-bold">Ürünleri Görmek İçin Giriş Yapın</h1>
+          <p className="text-muted-foreground">Alışveriş yapmak için giriş yapmalısınız</p>
+          <a href={getLoginUrl()}>
+            <Button size="lg">Giriş Yap</Button>
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -56,156 +69,130 @@ export default function Products() {
       {isAuthenticated && <UserSidebar />}
 
       <div className="flex-1 flex flex-col">
-      {/* Header */}
-      <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container py-4 flex items-center justify-between">
-          <Link href="/">
-            <div className="flex items-center gap-2 cursor-pointer">
-              <Sparkles className="h-6 w-6 text-primary" />
-              <span className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                E-Ticaret
-              </span>
-            </div>
-          </Link>
-
-          <nav className="flex items-center gap-4">
-            <Link href="/products">
-              <Button variant="ghost">Ürünler</Button>
-            </Link>
-            {isAuthenticated ? (
+        {/* Main Content */}
+        <main className="flex-1 py-8 md:ml-64">
+          <div className="container">
+            {!selectedCategoryId ? (
               <>
-                <Link href="/cart">
-                  <Button variant="ghost" size="icon">
-                    <ShoppingBag className="h-5 w-5" />
-                  </Button>
-                </Link>
-                <Link href="/profile">
-                  <Button variant="ghost" size="icon">
-                    <User className="h-5 w-5" />
-                  </Button>
-                </Link>
-                {user?.role === "admin" && (
-                  <Link href="/admin">
-                    <Button variant="outline">Admin Panel</Button>
-                  </Link>
-                )}
-              </>
-            ) : (
-              <a href={getLoginUrl()}>
-                <Button>Giriş Yap</Button>
-              </a>
-            )}
-          </nav>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="flex-1 py-12 md:ml-64">
-        <div className="container">
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold mb-4">Ürünler</h1>
-            <div className="flex items-center gap-4">
-              <span className="text-muted-foreground">Kategori:</span>
-              <Select
-                value={selectedCategoryId?.toString() || "all"}
-                onValueChange={(value) =>
-                  setSelectedCategoryId(value === "all" ? undefined : Number(value))
-                }
-              >
-                <SelectTrigger className="w-64">
-                  <SelectValue placeholder="Tüm Kategoriler" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Tüm Kategoriler</SelectItem>
-                  {categories?.map((category) => (
-                    <SelectItem key={category.id} value={category.id.toString()}>
-                      {category.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {[...Array(8)].map((_, i) => (
-                <Card key={i} className="animate-pulse">
-                  <CardContent className="p-4">
-                    <div className="aspect-square bg-muted rounded-lg mb-4" />
-                    <div className="h-6 bg-muted rounded w-3/4 mb-2" />
-                    <div className="h-4 bg-muted rounded w-1/2" />
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : products && products.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {products.map((product) => (
-                <Card
-                  key={product.id}
-                  className="group overflow-hidden transition-all hover:shadow-lg hover:scale-[1.02] border-2 hover:border-primary/50"
-                >
-                  <CardContent className="p-4">
-                    <Link href={`/product/${product.slug}`}>
-                      <div className="aspect-square rounded-lg overflow-hidden mb-4 bg-muted cursor-pointer">
-                        {product.imageUrl ? (
-                          <img
-                            src={product.imageUrl}
-                            alt={product.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
-                            <ShoppingBag className="h-16 w-16 text-muted-foreground" />
+                {/* Categories Grid */}
+                <div className="mb-8">
+                  <h1 className="text-3xl font-bold mb-8">Kategoriler</h1>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {categories?.map((category) => (
+                      <Card 
+                        key={category.id} 
+                        className="overflow-hidden cursor-pointer hover:shadow-lg transition-all group"
+                      >
+                        {category.imageUrl && (
+                          <div className="relative h-40 bg-gradient-to-br from-primary/20 to-secondary/20 overflow-hidden">
+                            <img
+                              src={category.imageUrl}
+                              alt={category.name}
+                              className="w-full h-full object-cover group-hover:scale-110 transition-transform"
+                            />
                           </div>
                         )}
-                      </div>
-                    </Link>
-                    <Link href={`/product/${product.slug}`}>
-                      <h3 className="font-semibold text-lg mb-2 line-clamp-2 cursor-pointer group-hover:text-primary transition-colors">
-                        {product.name}
-                      </h3>
-                    </Link>
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="text-2xl font-bold text-primary">
-                        ₺{parseFloat(product.price).toFixed(2)}
-                      </span>
-                      <span className="text-sm text-muted-foreground">
-                        Stok: {product.stock}
-                      </span>
-                    </div>
-                  </CardContent>
-                  <CardFooter className="p-4 pt-0">
-                    <Button
-                      className="w-full"
-                      onClick={() => handleAddToCart(product.id)}
-                      disabled={product.stock === 0 || addToCartMutation.isPending}
-                    >
-                      <ShoppingCart className="mr-2 h-4 w-4" />
-                      {product.stock === 0 ? "Stokta Yok" : "Sepete Ekle"}
-                    </Button>
-                  </CardFooter>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-12">
-              <ShoppingBag className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground text-lg">
-                Bu kategoride henüz ürün bulunmuyor.
-              </p>
-            </div>
-          )}
-        </div>
-      </main>
+                        <CardContent className="p-6">
+                          <h3 className="text-lg font-bold mb-2">{category.name}</h3>
+                          <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
+                            {category.description || "Kategori açıklaması"}
+                          </p>
+                        </CardContent>
+                        <CardFooter className="p-6 pt-0">
+                          <Button 
+                            onClick={() => handleViewProducts(category.id)}
+                            className="w-full"
+                          >
+                            Ürünleri Gör
+                          </Button>
+                        </CardFooter>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                {/* Back Button */}
+                <div className="mb-8">
+                  <Button 
+                    variant="outline"
+                    onClick={() => {
+                      setSelectedCategoryId(undefined);
+                      setExpandedCategoryId(undefined);
+                    }}
+                  >
+                    ← Kategorilere Dön
+                  </Button>
+                </div>
 
-      {/* Footer */}
-      <footer className="border-t border-border bg-card/50 py-8">
-        <div className="container text-center text-muted-foreground">
-          <p>&copy; 2026 E-Ticaret Platformu. Tüm hakları saklıdır.</p>
-        </div>
-      </footer>
+                {/* Products Grid */}
+                <div>
+                  <h2 className="text-3xl font-bold mb-8">
+                    {categories?.find(c => c.id === selectedCategoryId)?.name} Ürünleri
+                  </h2>
+
+                  {isLoading ? (
+                    <div className="text-center py-12">
+                      <p className="text-muted-foreground">Ürünler yükleniyor...</p>
+                    </div>
+                  ) : products && products.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {products.map((product) => (
+                        <Card key={product.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                          {product.imageUrl && (
+                            <div className="relative h-48 bg-gradient-to-br from-primary/10 to-secondary/10 overflow-hidden">
+                              <img
+                                src={product.imageUrl}
+                                alt={product.name}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                          )}
+                          <CardContent className="p-4">
+                            <h3 className="font-bold text-lg mb-2 line-clamp-2">{product.name}</h3>
+                            <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
+                              {product.description}
+                            </p>
+                            <div className="flex items-center justify-between mb-4">
+                              <span className="text-2xl font-bold text-primary">
+                                ₺{parseFloat(product.price).toFixed(2)}
+                              </span>
+                              <span className="text-sm text-muted-foreground">
+                                Stok: {product.stock}
+                              </span>
+                            </div>
+                          </CardContent>
+                          <CardFooter className="p-4 pt-0">
+                            <Button
+                              onClick={() => handleAddToCart(product.id)}
+                              disabled={product.stock === 0 || addToCartMutation.isPending}
+                              className="w-full gap-2"
+                            >
+                              <ShoppingCart className="h-4 w-4" />
+                              Sepete Ekle
+                            </Button>
+                          </CardFooter>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-12">
+                      <p className="text-muted-foreground">Bu kategoride ürün bulunmamaktadır.</p>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </main>
+
+        {/* Footer */}
+        <footer className="border-t border-border bg-card/50 py-8">
+          <div className="container text-center text-muted-foreground">
+            <p>&copy; 2026 E-Ticaret Platformu. Tüm hakları saklıdır.</p>
+          </div>
+        </footer>
       </div>
     </div>
   );
