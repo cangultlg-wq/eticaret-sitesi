@@ -64,6 +64,7 @@ export type InsertSubcategory = typeof subcategories.$inferInsert;
 export const products = mysqlTable("products", {
   id: int("id").autoincrement().primaryKey(),
   categoryId: int("categoryId").notNull(),
+  subcategoryId: int("subcategoryId"),
   name: varchar("name", { length: 255 }).notNull(),
   slug: varchar("slug", { length: 255 }).notNull().unique(),
   description: text("description"),

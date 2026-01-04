@@ -197,6 +197,7 @@ export const appRouter = router({
       create: adminProcedure
         .input(z.object({
           categoryId: z.number(),
+          subcategoryId: z.number().optional(),
           name: z.string().min(1),
           slug: z.string().min(1),
           description: z.string().optional(),
@@ -215,6 +216,7 @@ export const appRouter = router({
         .input(z.object({
           id: z.number(),
           categoryId: z.number().optional(),
+          subcategoryId: z.number().optional().nullable(),
           name: z.string().min(1).optional(),
           slug: z.string().min(1).optional(),
           description: z.string().optional(),

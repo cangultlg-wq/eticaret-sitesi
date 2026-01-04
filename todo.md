@@ -95,3 +95,11 @@
 - [ ] Modal'da alt kategori düzenleme ve silme
 - [ ] Alt kategorileri aktif/pasif toggle
 - [ ] Ürün sayfasında alt kategorileri göster (sadece aktif olanlar)
+
+
+## Ürün Alt Kategori Atama (Yeni)
+- [x] Veritabanı şemasına products tablosuna subcategoryId alanı ekle
+- [x] Backend API'lerinde ürün create/update'te subcategoryId desteği ekle
+- [x] Admin panelinde ürün ekleme formuna alt kategori dropdown'u ekle
+- [x] Admin panelinde ürün düzenleme formuna alt kategori seçimi ekle
+- [x] Ürün listesinde alt kategori bilgisini göster

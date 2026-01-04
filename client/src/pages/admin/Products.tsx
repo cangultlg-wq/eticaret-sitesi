@@ -28,16 +28,22 @@ export default function AdminProducts() {
   const [editingProduct, setEditingProduct] = useState<any>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [imageUrl, setImageUrl] = useState("");
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
   const utils = trpc.useUtils();
 
   const { data: products, isLoading } = trpc.admin.products.list.useQuery();
   const { data: categories } = trpc.admin.categories.list.useQuery();
+  const { data: subcategories } = trpc.admin.subcategories.listByCategory.useQuery(
+    { categoryId: selectedCategoryId || 0 },
+    { enabled: !!selectedCategoryId }
+  );
 
   const createMutation = trpc.admin.products.create.useMutation({
     onSuccess: () => {
       toast.success("Ürün başarıyla oluşturuldu!");
       setIsCreateOpen(false);
       setImageUrl("");
+      setSelectedCategoryId(null);
       utils.admin.products.list.invalidate();
     },
     onError: (error) => {
@@ -50,6 +56,7 @@ export default function AdminProducts() {
       toast.success("Ürün başarıyla güncellendi!");
       setEditingProduct(null);
       setImageUrl("");
+      setSelectedCategoryId(null);
       utils.admin.products.list.invalidate();
     },
     onError: (error) => {
@@ -70,8 +77,6 @@ export default function AdminProducts() {
   const handleImageUpload = async (file: File) => {
     setUploadingImage(true);
     try {
-      // In a real implementation, this would upload to S3
-      // For now, we'll use a placeholder
       const reader = new FileReader();
       reader.onloadend = () => {
         setImageUrl(reader.result as string);
@@ -88,8 +93,10 @@ export default function AdminProducts() {
   const handleCreate = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
+    const subcategoryIdStr = formData.get("subcategoryId") as string;
     createMutation.mutate({
       categoryId: parseInt(formData.get("categoryId") as string),
+      subcategoryId: subcategoryIdStr ? parseInt(subcategoryIdStr) : undefined,
       name: formData.get("name") as string,
       slug: formData.get("slug") as string,
       description: formData.get("description") as string || undefined,
@@ -103,9 +110,11 @@ export default function AdminProducts() {
     e.preventDefault();
     if (!editingProduct) return;
     const formData = new FormData(e.currentTarget);
+    const subcategoryIdStr = formData.get("subcategoryId") as string;
     updateMutation.mutate({
       id: editingProduct.id,
       categoryId: parseInt(formData.get("categoryId") as string),
+      subcategoryId: subcategoryIdStr ? parseInt(subcategoryIdStr) : null,
       name: formData.get("name") as string,
       slug: formData.get("slug") as string,
       description: formData.get("description") as string || undefined,
@@ -145,7 +154,7 @@ export default function AdminProducts() {
               <form onSubmit={handleCreate} className="space-y-4">
                 <div>
                   <Label htmlFor="categoryId">Kategori *</Label>
-                  <Select name="categoryId" required>
+                  <Select name="categoryId" required onValueChange={(val) => setSelectedCategoryId(parseInt(val))}>
                     <SelectTrigger>
                       <SelectValue placeholder="Kategori seçin" />
                     </SelectTrigger>
@@ -158,6 +167,24 @@ export default function AdminProducts() {
                     </SelectContent>
                   </Select>
                 </div>
+                {selectedCategoryId && subcategories && subcategories.length > 0 && (
+                  <div>
+                    <Label htmlFor="subcategoryId">Alt Kategori (İsteğe Bağlı)</Label>
+                    <Select name="subcategoryId">
+                      <SelectTrigger>
+                        <SelectValue placeholder="Alt kategori seçin" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="">Seçilmedi</SelectItem>
+                        {subcategories.map((subcat) => (
+                          <SelectItem key={subcat.id} value={subcat.id.toString()}>
+                            {subcat.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
                 <div>
                   <Label htmlFor="name">Ürün Adı *</Label>
                   <Input id="name" name="name" required />
@@ -249,23 +276,22 @@ export default function AdminProducts() {
                   </div>
                   <div className="flex gap-2">
                     <Button
-                      variant="outline"
                       size="sm"
-                      className="flex-1"
+                      variant="outline"
                       onClick={() => {
                         setEditingProduct(product);
                         setImageUrl(product.imageUrl || "");
+                        setSelectedCategoryId(product.categoryId);
                       }}
                     >
-                      <Edit className="mr-2 h-3 w-3" />
-                      Düzenle
+                      <Edit className="h-4 w-4" />
                     </Button>
                     <Button
-                      variant="destructive"
                       size="sm"
+                      variant="destructive"
                       onClick={() => handleDelete(product.id)}
                     >
-                      <Trash2 className="h-3 w-3" />
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 </CardContent>
@@ -274,30 +300,24 @@ export default function AdminProducts() {
           </div>
         ) : (
           <Card>
-            <CardContent className="p-12 text-center">
-              <p className="text-muted-foreground">
-                Henüz ürün eklenmemiş. Yeni ürün eklemek için yukarıdaki butonu kullanın.
-              </p>
+            <CardContent className="p-8 text-center">
+              <p className="text-muted-foreground">Henüz ürün eklenmemiş</p>
             </CardContent>
           </Card>
         )}
 
-        {/* Edit Dialog */}
-        <Dialog open={!!editingProduct} onOpenChange={() => {
-          setEditingProduct(null);
-          setImageUrl("");
-        }}>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Ürün Düzenle</DialogTitle>
-            </DialogHeader>
-            {editingProduct && (
+        {editingProduct && (
+          <Dialog open={!!editingProduct} onOpenChange={() => setEditingProduct(null)}>
+            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Ürünü Düzenle</DialogTitle>
+              </DialogHeader>
               <form onSubmit={handleUpdate} className="space-y-4">
                 <div>
-                  <Label htmlFor="edit-categoryId">Kategori *</Label>
-                  <Select name="categoryId" defaultValue={editingProduct.categoryId.toString()} required>
+                  <Label htmlFor="categoryId">Kategori *</Label>
+                  <Select name="categoryId" required defaultValue={editingProduct.categoryId.toString()} onValueChange={(val) => setSelectedCategoryId(parseInt(val))}>
                     <SelectTrigger>
-                      <SelectValue />
+                      <SelectValue placeholder="Kategori seçin" />
                     </SelectTrigger>
                     <SelectContent>
                       {categories?.map((cat) => (
@@ -308,41 +328,44 @@ export default function AdminProducts() {
                     </SelectContent>
                   </Select>
                 </div>
+                {selectedCategoryId && subcategories && subcategories.length > 0 && (
+                  <div>
+                    <Label htmlFor="subcategoryId">Alt Kategori (İsteğe Bağlı)</Label>
+                    <Select name="subcategoryId" defaultValue={editingProduct.subcategoryId?.toString() || ""}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Alt kategori seçin" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="">Seçilmedi</SelectItem>
+                        {subcategories.map((subcat) => (
+                          <SelectItem key={subcat.id} value={subcat.id.toString()}>
+                            {subcat.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
                 <div>
-                  <Label htmlFor="edit-name">Ürün Adı *</Label>
-                  <Input id="edit-name" name="name" defaultValue={editingProduct.name} required />
+                  <Label htmlFor="name">Ürün Adı *</Label>
+                  <Input id="name" name="name" required defaultValue={editingProduct.name} />
                 </div>
                 <div>
-                  <Label htmlFor="edit-slug">Slug *</Label>
-                  <Input id="edit-slug" name="slug" defaultValue={editingProduct.slug} required />
+                  <Label htmlFor="slug">Slug *</Label>
+                  <Input id="slug" name="slug" required defaultValue={editingProduct.slug} placeholder="ornek-urun" />
                 </div>
                 <div>
-                  <Label htmlFor="edit-description">Açıklama</Label>
-                  <Textarea id="edit-description" name="description" defaultValue={editingProduct.description || ""} />
+                  <Label htmlFor="description">Açıklama</Label>
+                  <Textarea id="description" name="description" defaultValue={editingProduct.description || ""} />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="edit-price">Fiyat (₺) *</Label>
-                    <Input
-                      id="edit-price"
-                      name="price"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      defaultValue={parseFloat(editingProduct.price)}
-                      required
-                    />
+                    <Label htmlFor="price">Fiyat (₺) *</Label>
+                    <Input id="price" name="price" type="number" step="0.01" min="0" required defaultValue={editingProduct.price} />
                   </div>
                   <div>
-                    <Label htmlFor="edit-stock">Stok *</Label>
-                    <Input
-                      id="edit-stock"
-                      name="stock"
-                      type="number"
-                      min="0"
-                      defaultValue={editingProduct.stock}
-                      required
-                    />
+                    <Label htmlFor="stock">Stok *</Label>
+                    <Input id="stock" name="stock" type="number" min="0" required defaultValue={editingProduct.stock} />
                   </div>
                 </div>
                 <div>
@@ -357,13 +380,9 @@ export default function AdminProducts() {
                       }}
                       disabled={uploadingImage}
                     />
-                    {(imageUrl || editingProduct.imageUrl) && (
+                    {imageUrl && (
                       <div className="aspect-video rounded-lg overflow-hidden bg-muted">
-                        <img
-                          src={imageUrl || editingProduct.imageUrl}
-                          alt="Preview"
-                          className="w-full h-full object-cover"
-                        />
+                        <img src={imageUrl} alt="Preview" className="w-full h-full object-cover" />
                       </div>
                     )}
                   </div>
@@ -372,9 +391,9 @@ export default function AdminProducts() {
                   {updateMutation.isPending ? "Güncelleniyor..." : "Güncelle"}
                 </Button>
               </form>
-            )}
-          </DialogContent>
-        </Dialog>
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
     </DashboardLayout>
   );
