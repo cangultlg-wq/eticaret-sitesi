@@ -336,52 +336,52 @@ export const appRouter = router({
           return { success: true };
         }),
     }),
+  }),
 
-    // Talimatlar (Instructions) Yönetimi
-    instructions: router({
-      list: publicProcedure
-        .query(async () => {
-          return await db.getInstructions();
-        }),
-      
-      listAll: adminProcedure
-        .query(async () => {
-          return await db.getAllInstructions();
-        }),
-      
-      create: adminProcedure
-        .input(z.object({
-          title: z.string().min(1),
-          content: z.string().min(1),
-          order: z.number().default(0),
-          isActive: z.enum(["true", "false"]).default("true"),
-        }))
-        .mutation(async ({ input }) => {
-          await db.createInstruction(input);
-          return { success: true };
-        }),
-      
-      update: adminProcedure
-        .input(z.object({
-          id: z.number(),
-          title: z.string().min(1).optional(),
-          content: z.string().min(1).optional(),
-          order: z.number().optional(),
-          isActive: z.enum(["true", "false"]).optional(),
-        }))
-        .mutation(async ({ input }) => {
-          const { id, ...data } = input;
-          await db.updateInstruction(id, data);
-          return { success: true };
-        }),
-      
-      delete: adminProcedure
-        .input(z.object({ id: z.number() }))
-        .mutation(async ({ input }) => {
-          await db.deleteInstruction(input.id);
-          return { success: true };
-        }),
-    }),
+  // Talimatlar (Instructions) - Root Level
+  instructions: router({
+    list: publicProcedure
+      .query(async () => {
+        return await db.getInstructions();
+      }),
+    
+    listAll: adminProcedure
+      .query(async () => {
+        return await db.getAllInstructions();
+      }),
+    
+    create: adminProcedure
+      .input(z.object({
+        title: z.string().min(1),
+        content: z.string().min(1),
+        order: z.number().default(0),
+        isActive: z.enum(["true", "false"]).default("true"),
+      }))
+      .mutation(async ({ input }) => {
+        await db.createInstruction(input);
+        return { success: true };
+      }),
+    
+    update: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        title: z.string().min(1).optional(),
+        content: z.string().min(1).optional(),
+        order: z.number().optional(),
+        isActive: z.enum(["true", "false"]).optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...data } = input;
+        await db.updateInstruction(id, data);
+        return { success: true };
+      }),
+    
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteInstruction(input.id);
+        return { success: true };
+      }),
   }),
 });
 
