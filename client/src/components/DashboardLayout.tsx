@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, Package, PanelLeft, ShoppingBag, Users, Wallet } from "lucide-react";
+import { LayoutDashboard, LogOut, Package, PanelLeft, ShoppingBag, Users, Wallet, BookOpen } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -33,6 +33,7 @@ const menuItems = [
   { icon: ShoppingBag, label: "Ürünler", path: "/admin/products" },
   { icon: Users, label: "Kullanıcılar", path: "/admin/users" },
   { icon: Wallet, label: "Ödeme Talepleri", path: "/admin/payments" },
+  { icon: BookOpen, label: "Talimatları Düzenle", path: "/admin/instructions" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
