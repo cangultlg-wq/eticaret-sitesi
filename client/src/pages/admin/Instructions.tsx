@@ -21,13 +21,13 @@ export default function AdminInstructions() {
   const [editingInstruction, setEditingInstruction] = useState<any>(null);
   const utils = trpc.useUtils();
 
-  const { data: instructions, isLoading } = ((trpc as any).admin.instructions.listAll.useQuery() as any);
+  const { data: instructions, isLoading } = ((trpc as any).instructions.listAll.useQuery() as any);
 
-  const createMutation = ((trpc as any).admin.instructions.create.useMutation({
+  const createMutation = ((trpc as any).instructions.create.useMutation({
     onSuccess: () => {
       toast.success("Talimat başarıyla oluşturuldu!");
       setIsCreateOpen(false);
-      (utils as any).admin.instructions.listAll.invalidate();
+      (utils as any).instructions.listAll.invalidate();
       (utils as any).instructions.list.invalidate();
     },
     onError: (error: any) => {
@@ -35,11 +35,11 @@ export default function AdminInstructions() {
     },
   })) as any;
 
-  const updateMutation = ((trpc as any).admin.instructions.update.useMutation({
+  const updateMutation = ((trpc as any).instructions.update.useMutation({
     onSuccess: () => {
       toast.success("Talimat başarıyla güncellendi!");
       setEditingInstruction(null);
-      (utils as any).admin.instructions.listAll.invalidate();
+      (utils as any).instructions.listAll.invalidate();
       (utils as any).instructions.list.invalidate();
     },
     onError: (error: any) => {
@@ -47,10 +47,10 @@ export default function AdminInstructions() {
     },
   })) as any;
 
-  const deleteMutation = ((trpc as any).admin.instructions.delete.useMutation({
+  const deleteMutation = ((trpc as any).instructions.delete.useMutation({
     onSuccess: () => {
       toast.success("Talimat başarıyla silindi!");
-      (utils as any).admin.instructions.listAll.invalidate();
+      (utils as any).instructions.listAll.invalidate();
       (utils as any).instructions.list.invalidate();
     },
     onError: (error: any) => {
