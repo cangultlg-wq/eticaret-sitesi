@@ -12,16 +12,24 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
-import { Edit, Plus, Trash2 } from "lucide-react";
+import { Edit, Plus, Trash2, Settings } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 export default function AdminCategories() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<any>(null);
+  const [selectedCategoryForSubcats, setSelectedCategoryForSubcats] = useState<any>(null);
+  const [isSubcatsOpen, setIsSubcatsOpen] = useState(false);
+  const [newSubcatName, setNewSubcatName] = useState("");
+  const [editingSubcat, setEditingSubcat] = useState<any>(null);
   const utils = trpc.useUtils();
 
   const { data: categories, isLoading } = trpc.admin.categories.list.useQuery();
+  const { data: subcategories } = trpc.admin.subcategories.listByCategory.useQuery(
+    { categoryId: selectedCategoryForSubcats?.id || 0 },
+    { enabled: !!selectedCategoryForSubcats }
+  );
 
   const createMutation = trpc.admin.categories.create.useMutation({
     onSuccess: () => {
@@ -55,6 +63,38 @@ export default function AdminCategories() {
     },
   });
 
+  const createSubcatMutation = trpc.admin.subcategories.create.useMutation({
+    onSuccess: () => {
+      toast.success("Alt kategori başarıyla oluşturuldu!");
+      setNewSubcatName("");
+      utils.admin.subcategories.listByCategory.invalidate();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Alt kategori oluşturulurken hata oluştu");
+    },
+  });
+
+  const updateSubcatMutation = trpc.admin.subcategories.update.useMutation({
+    onSuccess: () => {
+      toast.success("Alt kategori başarıyla güncellendi!");
+      setEditingSubcat(null);
+      utils.admin.subcategories.listByCategory.invalidate();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Alt kategori güncellenirken hata oluştu");
+    },
+  });
+
+  const deleteSubcatMutation = trpc.admin.subcategories.delete.useMutation({
+    onSuccess: () => {
+      toast.success("Alt kategori başarıyla silindi!");
+      utils.admin.subcategories.listByCategory.invalidate();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Alt kategori silinirken hata oluştu");
+    },
+  });
+
   const handleCreate = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -83,6 +123,39 @@ export default function AdminCategories() {
     if (confirm("Bu kategoriyi silmek istediğinizden emin misiniz?")) {
       deleteMutation.mutate({ id });
     }
+  };
+
+  const handleCreateSubcat = () => {
+    if (!selectedCategoryForSubcats || !newSubcatName.trim()) return;
+    createSubcatMutation.mutate({
+      categoryId: selectedCategoryForSubcats.id,
+      name: newSubcatName,
+      slug: newSubcatName.toLowerCase().replace(/\s+/g, "-"),
+    });
+  };
+
+  const handleUpdateSubcat = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!editingSubcat) return;
+    const formData = new FormData(e.currentTarget);
+    updateSubcatMutation.mutate({
+      id: editingSubcat.id,
+      name: formData.get("name") as string,
+      slug: formData.get("slug") as string,
+    });
+  };
+
+  const handleDeleteSubcat = (id: number) => {
+    if (confirm("Bu alt kategoriyi silmek istediğinizden emin misiniz?")) {
+      deleteSubcatMutation.mutate({ id });
+    }
+  };
+
+  const handleToggleSubcatActive = (subcat: any) => {
+    updateSubcatMutation.mutate({
+      id: subcat.id,
+      isActive: !subcat.isActive,
+    });
   };
 
   return (
@@ -177,6 +250,16 @@ export default function AdminCategories() {
                       Düzenle
                     </Button>
                     <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setSelectedCategoryForSubcats(category);
+                        setIsSubcatsOpen(true);
+                      }}
+                    >
+                      <Settings className="h-3 w-3" />
+                    </Button>
+                    <Button
                       variant="destructive"
                       size="sm"
                       onClick={() => handleDelete(category.id)}
@@ -198,7 +281,7 @@ export default function AdminCategories() {
           </Card>
         )}
 
-        {/* Edit Dialog */}
+        {/* Edit Category Dialog */}
         <Dialog open={!!editingCategory} onOpenChange={() => setEditingCategory(null)}>
           <DialogContent>
             <DialogHeader>
@@ -246,6 +329,121 @@ export default function AdminCategories() {
                 </Button>
               </form>
             )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Subcategories Management Dialog */}
+        <Dialog open={isSubcatsOpen} onOpenChange={setIsSubcatsOpen}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>
+                {selectedCategoryForSubcats?.name} - Alt Kategoriler
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              {/* Add new subcategory */}
+              <div className="border rounded-lg p-4 bg-muted/50">
+                <Label htmlFor="new-subcat">Yeni Alt Kategori Ekle</Label>
+                <div className="flex gap-2 mt-2">
+                  <Input
+                    id="new-subcat"
+                    placeholder="Alt kategori adı"
+                    value={newSubcatName}
+                    onChange={(e) => setNewSubcatName(e.target.value)}
+                  />
+                  <Button
+                    onClick={handleCreateSubcat}
+                    disabled={createSubcatMutation.isPending || !newSubcatName.trim()}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* Subcategories list */}
+              <div className="space-y-2">
+                {subcategories && subcategories.length > 0 ? (
+                  subcategories.map((subcat) => (
+                    <div key={subcat.id} className="flex items-center gap-2 p-3 border rounded-lg">
+                      <div className="flex-1">
+                        <p className="font-medium">{subcat.name}</p>
+                        <p className="text-xs text-muted-foreground">Slug: {subcat.slug}</p>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          variant={subcat.isActive ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => handleToggleSubcatActive(subcat)}
+                        >
+                          {subcat.isActive ? "Aktif" : "Pasif"}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setEditingSubcat(subcat)}
+                        >
+                          <Edit className="h-3 w-3" />
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => handleDeleteSubcat(subcat.id)}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-center text-muted-foreground py-4">
+                    Henüz alt kategori eklenmemiş
+                  </p>
+                )}
+              </div>
+
+              {/* Edit subcategory */}
+              {editingSubcat && (
+                <div className="border-t pt-4">
+                  <h4 className="font-semibold mb-3">Alt Kategoriyi Düzenle</h4>
+                  <form onSubmit={handleUpdateSubcat} className="space-y-3">
+                    <div>
+                      <Label htmlFor="edit-subcat-name">Ad</Label>
+                      <Input
+                        id="edit-subcat-name"
+                        name="name"
+                        defaultValue={editingSubcat.name}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="edit-subcat-slug">Slug</Label>
+                      <Input
+                        id="edit-subcat-slug"
+                        name="slug"
+                        defaultValue={editingSubcat.slug}
+                        required
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        type="submit"
+                        className="flex-1"
+                        disabled={updateSubcatMutation.isPending}
+                      >
+                        {updateSubcatMutation.isPending ? "Güncelleniyor..." : "Güncelle"}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setEditingSubcat(null)}
+                      >
+                        İptal
+                      </Button>
+                    </div>
+                  </form>
+                </div>
+              )}
+            </div>
           </DialogContent>
         </Dialog>
       </div>

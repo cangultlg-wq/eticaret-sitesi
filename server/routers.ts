@@ -310,10 +310,12 @@ export const appRouter = router({
           slug: z.string().min(1).optional(),
           description: z.string().optional(),
           imageUrl: z.string().optional(),
+          isActive: z.boolean().optional(),
         }))
         .mutation(async ({ input }) => {
-          const { id, ...data } = input;
-          await db.updateSubcategory(id, data);
+          const { id, isActive, ...data } = input;
+          const updateData = isActive !== undefined ? { ...data, isActive: isActive ? "true" : "false" } : data;
+          await db.updateSubcategory(id, updateData as any);
           return { success: true };
         }),
       

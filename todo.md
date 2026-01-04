@@ -103,3 +103,12 @@
 - [x] Admin panelinde ürün ekleme formuna alt kategori dropdown'u ekle
 - [x] Admin panelinde ürün düzenleme formuna alt kategori seçimi ekle
 - [x] Ürün listesinde alt kategori bilgisini göster
+
+
+## Kategori Detay Modal (Yeni)
+- [x] Admin kategoriler sayfasına her kategori için modal butonu ekle
+- [x] Modal'da alt kategorileri listeleme
+- [x] Modal'da yeni alt kategori ekleme formu
+- [x] Modal'da alt kategori düzenleme
+- [x] Modal'da alt kategori silme
+- [x] Modal'da alt kategori aktif/pasif toggle
