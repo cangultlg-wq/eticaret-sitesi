@@ -109,9 +109,12 @@ export default function Profile() {
 
           <div className="grid md:grid-cols-2 gap-6 mb-8">
             {/* User Info */}
-            <Card>
+            <Card className="border-2">
               <CardHeader>
-                <CardTitle>Kullanıcı Bilgileri</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                  <User className="h-5 w-5 text-primary" />
+                  Kullanıcı Bilgileri
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div>
@@ -135,15 +138,17 @@ export default function Profile() {
             </Card>
 
             {/* Balance */}
-            <Card>
+            <Card className="border-2 bg-gradient-to-br from-primary/5 to-secondary/5">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Wallet className="h-5 w-5" />
+                  <div className="h-10 w-10 rounded-full bg-gradient-to-br from-primary to-primary/50 flex items-center justify-center">
+                    <Wallet className="h-5 w-5 text-primary-foreground" />
+                  </div>
                   Bakiyem
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-4xl font-bold text-primary mb-6">
+                <div className="text-5xl font-bold text-primary mb-6">
                   ₺{balance.toFixed(2)}
                 </div>
                 <Link href="/payment-request">

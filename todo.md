@@ -49,4 +49,14 @@
 ## Test ve Deployment
 - [x] Vitest testleri yazma (kritik API'ler için)
 - [x] Tüm özelliklerin manuel testi
-- [ ] Checkpoint oluşturma
+- [x] Checkpoint oluşturma
+
+## Tasarım Güncellemesi (Lotus Partner Paneli Stili)
+- [x] Koyu mavi (#4A5B7C veya benzeri) sidebar renk şeması
+- [x] İstatistik kartları tasarımı (yuvarlak ikonlar, gradient arka plan)
+- [x] Sidebar menü ikonları ve düzeni
+- [x] Header'da kullanıcı bilgisi ve kredi gösterimi
+- [x] Dark mode desteği (toggle ile)
+- [x] Modern kart tasarımları (gölge, yuvarlatılmış köşeler)
+- [x] Dashboard istatistik kartları (güncel bakiye, toplam alınan ürün, vb.)
+- [x] Genel renk paletini güncelle (mavi tonları)

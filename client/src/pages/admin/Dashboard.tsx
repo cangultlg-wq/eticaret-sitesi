@@ -16,25 +16,25 @@ export default function AdminDashboard() {
       title: "Toplam Kategori",
       value: categories?.length || 0,
       icon: Package,
-      color: "text-blue-600",
+      gradient: "from-blue-500 to-blue-600",
     },
     {
       title: "Toplam Ürün",
       value: products?.length || 0,
       icon: ShoppingBag,
-      color: "text-green-600",
+      gradient: "from-green-500 to-green-600",
     },
     {
       title: "Toplam Kullanıcı",
       value: users?.length || 0,
       icon: Users,
-      color: "text-purple-600",
+      gradient: "from-purple-500 to-purple-600",
     },
     {
       title: "Bekleyen Ödemeler",
       value: pendingPayments,
       icon: Wallet,
-      color: "text-orange-600",
+      gradient: "from-orange-500 to-orange-600",
     },
   ];
 
@@ -50,15 +50,17 @@ export default function AdminDashboard() {
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat) => (
-            <Card key={stat.title}>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  {stat.title}
-                </CardTitle>
-                <stat.icon className={`h-5 w-5 ${stat.color}`} />
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold">{stat.value}</div>
+            <Card key={stat.title} className="border-2 hover:shadow-lg transition-shadow">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-1">{stat.title}</p>
+                    <p className="text-3xl font-bold text-primary">{stat.value}</p>
+                  </div>
+                  <div className={`h-14 w-14 rounded-full bg-gradient-to-br ${stat.gradient} flex items-center justify-center`}>
+                    <stat.icon className="h-7 w-7 text-white" />
+                  </div>
+                </div>
               </CardContent>
             </Card>
           ))}
