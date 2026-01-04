@@ -1,28 +1,268 @@
 import { COOKIE_NAME } from "@shared/const";
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+import * as db from "./db";
+
+// Admin-only procedure
+const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== "admin") {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
+  }
+  return next({ ctx });
+});
 
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
+  
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
-      return {
-        success: true,
-      } as const;
+      return { success: true } as const;
     }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  // Kategori API'leri (Public)
+  categories: router({
+    list: publicProcedure.query(async () => {
+      return await db.getAllCategories();
+    }),
+    
+    getBySlug: publicProcedure
+      .input(z.object({ slug: z.string() }))
+      .query(async ({ input }) => {
+        return await db.getCategoryBySlug(input.slug);
+      }),
+  }),
+
+  // Ürün API'leri (Public)
+  products: router({
+    list: publicProcedure
+      .input(z.object({ categoryId: z.number().optional() }).optional())
+      .query(async ({ input }) => {
+        if (input?.categoryId) {
+          return await db.getProductsByCategory(input.categoryId);
+        }
+        return await db.getAllProducts();
+      }),
+    
+    getBySlug: publicProcedure
+      .input(z.object({ slug: z.string() }))
+      .query(async ({ input }) => {
+        return await db.getProductBySlug(input.slug);
+      }),
+  }),
+
+  // Sepet API'leri (Protected)
+  cart: router({
+    get: protectedProcedure.query(async ({ ctx }) => {
+      const cart = await db.getOrCreateCart(ctx.user.id);
+      const items = await db.getCartItems(cart.id);
+      return { cart, items };
+    }),
+    
+    add: protectedProcedure
+      .input(z.object({ 
+        productId: z.number(), 
+        quantity: z.number().min(1).default(1) 
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const cart = await db.getOrCreateCart(ctx.user.id);
+        await db.addToCart(cart.id, input.productId, input.quantity);
+        return { success: true };
+      }),
+    
+    updateQuantity: protectedProcedure
+      .input(z.object({ 
+        cartItemId: z.number(), 
+        quantity: z.number().min(0) 
+      }))
+      .mutation(async ({ input }) => {
+        await db.updateCartItemQuantity(input.cartItemId, input.quantity);
+        return { success: true };
+      }),
+    
+    remove: protectedProcedure
+      .input(z.object({ cartItemId: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.removeFromCart(input.cartItemId);
+        return { success: true };
+      }),
+    
+    clear: protectedProcedure.mutation(async ({ ctx }) => {
+      const cart = await db.getOrCreateCart(ctx.user.id);
+      await db.clearCart(cart.id);
+      return { success: true };
+    }),
+  }),
+
+  // Ödeme Talepleri (Protected)
+  payment: router({
+    createRequest: protectedProcedure
+      .input(z.object({ 
+        amount: z.number().min(0.01),
+        telegramUsername: z.string().optional()
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const request = await db.createPaymentRequest({
+          userId: ctx.user.id,
+          amount: input.amount.toFixed(2),
+          telegramUsername: input.telegramUsername,
+        });
+        return request;
+      }),
+    
+    myRequests: protectedProcedure.query(async ({ ctx }) => {
+      return await db.getUserPaymentRequests(ctx.user.id);
+    }),
+  }),
+
+  // Kullanıcı Profil
+  user: router({
+    profile: protectedProcedure.query(async ({ ctx }) => {
+      const balance = await db.getUserBalance(ctx.user.id);
+      return {
+        ...ctx.user,
+        balance,
+      };
+    }),
+  }),
+
+  // Admin API'leri
+  admin: router({
+    // Kategori Yönetimi
+    categories: router({
+      list: adminProcedure.query(async () => {
+        return await db.getAllCategories();
+      }),
+      
+      create: adminProcedure
+        .input(z.object({
+          name: z.string().min(1),
+          slug: z.string().min(1),
+          description: z.string().optional(),
+          imageUrl: z.string().optional(),
+        }))
+        .mutation(async ({ input }) => {
+          return await db.createCategory(input);
+        }),
+      
+      update: adminProcedure
+        .input(z.object({
+          id: z.number(),
+          name: z.string().min(1).optional(),
+          slug: z.string().min(1).optional(),
+          description: z.string().optional(),
+          imageUrl: z.string().optional(),
+        }))
+        .mutation(async ({ input }) => {
+          const { id, ...data } = input;
+          await db.updateCategory(id, data);
+          return { success: true };
+        }),
+      
+      delete: adminProcedure
+        .input(z.object({ id: z.number() }))
+        .mutation(async ({ input }) => {
+          await db.deleteCategory(input.id);
+          return { success: true };
+        }),
+    }),
+
+    // Ürün Yönetimi
+    products: router({
+      list: adminProcedure.query(async () => {
+        return await db.getAllProducts();
+      }),
+      
+      create: adminProcedure
+        .input(z.object({
+          categoryId: z.number(),
+          name: z.string().min(1),
+          slug: z.string().min(1),
+          description: z.string().optional(),
+          price: z.number().min(0),
+          imageUrl: z.string().optional(),
+          stock: z.number().min(0).default(0),
+        }))
+        .mutation(async ({ input }) => {
+          return await db.createProduct({
+            ...input,
+            price: input.price.toFixed(2),
+          });
+        }),
+      
+      update: adminProcedure
+        .input(z.object({
+          id: z.number(),
+          categoryId: z.number().optional(),
+          name: z.string().min(1).optional(),
+          slug: z.string().min(1).optional(),
+          description: z.string().optional(),
+          price: z.number().min(0).optional(),
+          imageUrl: z.string().optional(),
+          stock: z.number().min(0).optional(),
+        }))
+        .mutation(async ({ input }) => {
+          const { id, price, ...rest } = input;
+          const data = price !== undefined ? { ...rest, price: price.toFixed(2) } : rest;
+          await db.updateProduct(id, data);
+          return { success: true };
+        }),
+      
+      delete: adminProcedure
+        .input(z.object({ id: z.number() }))
+        .mutation(async ({ input }) => {
+          await db.deleteProduct(input.id);
+          return { success: true };
+        }),
+    }),
+
+    // Kullanıcı Yönetimi
+    users: router({
+      list: adminProcedure.query(async () => {
+        return await db.getAllUsers();
+      }),
+      
+      updateBalance: adminProcedure
+        .input(z.object({
+          userId: z.number(),
+          balance: z.number().min(0),
+        }))
+        .mutation(async ({ input }) => {
+          await db.updateUserBalance(input.userId, input.balance);
+          return { success: true };
+        }),
+    }),
+
+    // Ödeme Talepleri Yönetimi
+    payments: router({
+      list: adminProcedure.query(async () => {
+        return await db.getAllPaymentRequests();
+      }),
+      
+      approve: adminProcedure
+        .input(z.object({ 
+          id: z.number(),
+          amount: z.number().min(0.01)
+        }))
+        .mutation(async ({ input }) => {
+          await db.approvePaymentRequest(input.id, input.amount);
+          return { success: true };
+        }),
+      
+      reject: adminProcedure
+        .input(z.object({ id: z.number() }))
+        .mutation(async ({ input }) => {
+          await db.rejectPaymentRequest(input.id);
+          return { success: true };
+        }),
+    }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

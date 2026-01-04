@@ -1,0 +1,52 @@
+# E-Ticaret Platformu - Geliştirme Planı
+
+## Veritabanı Şeması
+- [x] Kategoriler tablosu (id, name, slug, description, imageUrl, createdAt)
+- [x] Ürünler tablosu (id, categoryId, name, slug, description, price, imageUrl, stock, createdAt, updatedAt)
+- [x] Sepet tablosu (id, userId, createdAt, updatedAt)
+- [x] Sepet öğeleri tablosu (id, cartId, productId, quantity)
+- [x] Ödeme talepleri tablosu (id, userId, amount, status, telegramUsername, createdAt, approvedAt)
+- [x] Kullanıcı bakiye sistemi (users tablosuna balance alanı ekle)
+
+## Backend API'ler
+- [x] Kategori listeleme API'si (public)
+- [x] Ürün listeleme API'si (kategoriye göre filtreleme, public)
+- [x] Ürün detay API'si (public)
+- [x] Sepet görüntüleme API'si (protected)
+- [x] Sepete ürün ekleme API'si (protected)
+- [x] Sepetten ürün çıkarma API'si (protected)
+- [x] Sepet miktarı güncelleme API'si (protected)
+- [x] Ödeme talebi oluşturma API'si (protected)
+- [x] Kullanıcı profil ve bakiye görüntüleme API'si (protected)
+- [x] Admin: Kategori CRUD API'leri (admin only)
+- [x] Admin: Ürün CRUD API'leri (admin only)
+- [x] Admin: Kullanıcı bakiye güncelleme API'si (admin only)
+- [x] Admin: Ödeme talepleri listeleme ve onaylama API'si (admin only)
+
+## Frontend - Genel Tasarım
+- [x] Zarif ve mükemmel (elegant) renk paleti ve tipografi seçimi
+- [x] Global tema ayarları (index.css)
+- [x] Ana navigasyon yapısı (header, footer)
+- [x] Responsive tasarım (mobil uyumlu)
+
+## Frontend - Kullanıcı Sayfaları
+- [x] Ana sayfa (hero section, öne çıkan kategoriler)
+- [x] Kategori listeleme sayfası
+- [x] Ürün listeleme sayfası (kategoriye göre)
+- [x] Ürün detay sayfası
+- [x] Sepet sayfası
+- [x] Ödeme sayfası (Telegram yönlendirmeli)
+- [x] Kullanıcı profil sayfası (bakiye görüntüleme)
+- [x] Giriş/Kayıt akışı (Manus OAuth)
+
+## Frontend - Admin Paneli
+- [x] Admin dashboard layout (DashboardLayout kullanarak)
+- [x] Kategori yönetimi sayfası (listeleme, ekleme, düzenleme, silme)
+- [x] Ürün yönetimi sayfası (listeleme, ekleme, düzenleme, silme, resim yükleme)
+- [x] Kullanıcı yönetimi sayfası (listeleme, bakiye güncelleme)
+- [x] Ödeme talepleri sayfası (listeleme, onaylama)
+
+## Test ve Deployment
+- [x] Vitest testleri yazma (kritik API'ler için)
+- [x] Tüm özelliklerin manuel testi
+- [ ] Checkpoint oluşturma

@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { cartItems, carts, categories, Category, InsertCategory, InsertPaymentRequest, InsertProduct, paymentRequests, PaymentRequest, Product, products, InsertUser, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,258 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// ============================================
+// Kategori İşlemleri
+// ============================================
+
+export async function getAllCategories(): Promise<Category[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(categories);
+}
+
+export async function getCategoryBySlug(slug: string): Promise<Category | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(categories).where(eq(categories.slug, slug)).limit(1);
+  return result[0];
+}
+
+export async function createCategory(category: InsertCategory): Promise<Category> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(categories).values(category);
+  const inserted = await db.select().from(categories).where(eq(categories.id, Number(result[0].insertId))).limit(1);
+  return inserted[0]!;
+}
+
+export async function updateCategory(id: number, data: Partial<InsertCategory>): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(categories).set(data).where(eq(categories.id, id));
+}
+
+export async function deleteCategory(id: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(categories).where(eq(categories.id, id));
+}
+
+// ============================================
+// Ürün İşlemleri
+// ============================================
+
+export async function getAllProducts(): Promise<Product[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(products).orderBy(desc(products.createdAt));
+}
+
+export async function getProductsByCategory(categoryId: number): Promise<Product[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(products).where(eq(products.categoryId, categoryId)).orderBy(desc(products.createdAt));
+}
+
+export async function getProductBySlug(slug: string): Promise<Product | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(products).where(eq(products.slug, slug)).limit(1);
+  return result[0];
+}
+
+export async function getProductById(id: number): Promise<Product | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(products).where(eq(products.id, id)).limit(1);
+  return result[0];
+}
+
+export async function createProduct(product: InsertProduct): Promise<Product> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(products).values(product);
+  const inserted = await db.select().from(products).where(eq(products.id, Number(result[0].insertId))).limit(1);
+  return inserted[0]!;
+}
+
+export async function updateProduct(id: number, data: Partial<InsertProduct>): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(products).set(data).where(eq(products.id, id));
+}
+
+export async function deleteProduct(id: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(products).where(eq(products.id, id));
+}
+
+// ============================================
+// Sepet İşlemleri
+// ============================================
+
+export async function getOrCreateCart(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const existing = await db.select().from(carts).where(eq(carts.userId, userId)).limit(1);
+  if (existing[0]) return existing[0];
+  
+  const result = await db.insert(carts).values({ userId });
+  const inserted = await db.select().from(carts).where(eq(carts.id, Number(result[0].insertId))).limit(1);
+  return inserted[0]!;
+}
+
+export async function getCartItems(cartId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const items = await db
+    .select({
+      id: cartItems.id,
+      cartId: cartItems.cartId,
+      productId: cartItems.productId,
+      quantity: cartItems.quantity,
+      product: products,
+    })
+    .from(cartItems)
+    .leftJoin(products, eq(cartItems.productId, products.id))
+    .where(eq(cartItems.cartId, cartId));
+  
+  return items;
+}
+
+export async function addToCart(cartId: number, productId: number, quantity: number = 1) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const existing = await db
+    .select()
+    .from(cartItems)
+    .where(and(eq(cartItems.cartId, cartId), eq(cartItems.productId, productId)))
+    .limit(1);
+  
+  if (existing[0]) {
+    await db
+      .update(cartItems)
+      .set({ quantity: existing[0].quantity + quantity })
+      .where(eq(cartItems.id, existing[0].id));
+  } else {
+    await db.insert(cartItems).values({ cartId, productId, quantity });
+  }
+}
+
+export async function updateCartItemQuantity(cartItemId: number, quantity: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  if (quantity <= 0) {
+    await db.delete(cartItems).where(eq(cartItems.id, cartItemId));
+  } else {
+    await db.update(cartItems).set({ quantity }).where(eq(cartItems.id, cartItemId));
+  }
+}
+
+export async function removeFromCart(cartItemId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(cartItems).where(eq(cartItems.id, cartItemId));
+}
+
+export async function clearCart(cartId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(cartItems).where(eq(cartItems.cartId, cartId));
+}
+
+// ============================================
+// Ödeme Talepleri
+// ============================================
+
+export async function createPaymentRequest(data: InsertPaymentRequest): Promise<PaymentRequest> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(paymentRequests).values(data);
+  const inserted = await db.select().from(paymentRequests).where(eq(paymentRequests.id, Number(result[0].insertId))).limit(1);
+  return inserted[0]!;
+}
+
+export async function getAllPaymentRequests(): Promise<PaymentRequest[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(paymentRequests).orderBy(desc(paymentRequests.createdAt));
+}
+
+export async function getUserPaymentRequests(userId: number): Promise<PaymentRequest[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(paymentRequests).where(eq(paymentRequests.userId, userId)).orderBy(desc(paymentRequests.createdAt));
+}
+
+export async function approvePaymentRequest(id: number, amount: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const request = await db.select().from(paymentRequests).where(eq(paymentRequests.id, id)).limit(1);
+  if (!request[0]) throw new Error("Payment request not found");
+  
+  await db.update(paymentRequests).set({ 
+    status: "approved", 
+    approvedAt: new Date() 
+  }).where(eq(paymentRequests.id, id));
+  
+  const user = await db.select().from(users).where(eq(users.id, request[0].userId)).limit(1);
+  if (user[0]) {
+    const currentBalance = parseFloat(user[0].balance || "0");
+    await db.update(users).set({ 
+      balance: (currentBalance + amount).toFixed(2) 
+    }).where(eq(users.id, request[0].userId));
+  }
+}
+
+export async function rejectPaymentRequest(id: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(paymentRequests).set({ status: "rejected" }).where(eq(paymentRequests.id, id));
+}
+
+// ============================================
+// Kullanıcı Bakiye İşlemleri
+// ============================================
+
+export async function getUserBalance(userId: number): Promise<string> {
+  const db = await getDb();
+  if (!db) return "0.00";
+  const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  return user[0]?.balance || "0.00";
+}
+
+export async function updateUserBalance(userId: number, amount: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(users).set({ balance: amount.toFixed(2) }).where(eq(users.id, userId));
+}
+
+export async function deductBalance(userId: number, amount: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!user[0]) return false;
+  
+  const currentBalance = parseFloat(user[0].balance || "0");
+  if (currentBalance < amount) return false;
+  
+  await db.update(users).set({ 
+    balance: (currentBalance - amount).toFixed(2) 
+  }).where(eq(users.id, userId));
+  
+  return true;
+}
+
+export async function getAllUsers() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(users);
+}
