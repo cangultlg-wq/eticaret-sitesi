@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { cartItems, carts, categories, Category, InsertCategory, InsertPaymentRequest, InsertProduct, paymentRequests, PaymentRequest, Product, products, InsertUser, users, subcategories, Subcategory, InsertSubcategory } from "../drizzle/schema";
+import { cartItems, carts, categories, Category, InsertCategory, InsertPaymentRequest, InsertProduct, paymentRequests, PaymentRequest, Product, products, InsertUser, users, subcategories, Subcategory, InsertSubcategory, instructions, Instruction, InsertInstruction } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -385,4 +385,36 @@ export async function getAllUsers() {
   const db = await getDb();
   if (!db) return [];
   return await db.select().from(users);
+}
+
+// Instructions (Talimatlar) fonksiyonları
+export async function getInstructions() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return await db.select().from(instructions).where(eq(instructions.isActive, "true")).orderBy(instructions.order);
+}
+
+export async function getAllInstructions() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return await db.select().from(instructions).orderBy(instructions.order);
+}
+
+export async function createInstruction(data: InsertInstruction) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(instructions).values(data);
+  return result;
+}
+
+export async function updateInstruction(id: number, data: Partial<InsertInstruction>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(instructions).set(data).where(eq(instructions.id, id));
+}
+
+export async function deleteInstruction(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(instructions).where(eq(instructions.id, id));
 }

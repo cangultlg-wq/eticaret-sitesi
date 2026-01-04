@@ -112,3 +112,10 @@
 - [x] Modal'da alt kategori düzenleme
 - [x] Modal'da alt kategori silme
 - [x] Modal'da alt kategori aktif/pasif toggle
+
+
+## Talimatlar Yönetimi (Yeni)
+- [x] Veritabanı şemasına Instructions tablosu ekle
+- [x] Backend API'lerine Instructions CRUD endpoint'leri ekle
+- [x] Admin panelinde Instructions düzenleme sayfası oluştur
+- [x] Kullanıcı tarafında Instructions sayfasını dinamik olarak göster
