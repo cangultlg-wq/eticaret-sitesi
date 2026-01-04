@@ -100,7 +100,7 @@ export default function Products() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 py-12">
+      <main className="flex-1 py-12 md:ml-64">
         <div className="container">
           <div className="mb-8">
             <h1 className="text-4xl font-bold mb-4">Ürünler</h1>

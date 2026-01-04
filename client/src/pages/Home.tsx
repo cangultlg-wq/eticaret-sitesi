@@ -84,7 +84,7 @@ export default function Home() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1">
+      <main className="flex-1 md:ml-64">
       {/* Hero Section */}
       <section className="py-20 bg-gradient-to-br from-primary/10 via-background to-secondary/10">
         <div className="container">
