@@ -129,3 +129,15 @@
 - [x] Admin panelinde kullanıcı bilgilerini düzenleme modal'u ekle
 - [x] Admin panelinde kullanıcı yasaklama/kaldırma butonu ekle
 - [x] Admin panelinde kullanıcı silme butonu ekle
+
+
+## Dil Çevirisi (Yeni)
+- [x] UserSidebar'ı İngilizceye çevir
+- [x] Ana sayfayı İngilizceye çevir
+- [x] Ürün sayfalarını İngilizceye çevir
+- [ ] Sepet sayfasını İngilizceye çevir
+- [x] Ödeme sayfasını İngilizceye çevir
+- [ ] Profil sayfasını İngilizceye çevir
+- [x] Talimatlar sayfasını İngilizceye çevir
+- [x] Tüm toast mesajlarını İngilizceye çevir
+- [x] Admin paneli Türkçe kalacak

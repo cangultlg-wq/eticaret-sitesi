@@ -22,7 +22,7 @@ export default function Instructions() {
       <div className="min-h-screen flex items-center justify-center">
         <a href={getLoginUrl()}>
           <button className="px-4 py-2 bg-primary text-primary-foreground rounded">
-            Giriş Yap
+            Sign In
           </button>
         </a>
       </div>
@@ -35,9 +35,9 @@ export default function Instructions() {
       <main className="flex-1 md:ml-64">
         <div className="container mx-auto px-4 py-8">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold mb-2">Talimatlar</h1>
+            <h1 className="text-3xl font-bold mb-2">Instructions</h1>
             <p className="text-muted-foreground">
-              Platform kullanımı hakkında detaylı talimatları aşağıda bulabilirsiniz.
+              Find detailed instructions on how to use the platform below.
             </p>
           </div>
 
@@ -74,7 +74,7 @@ export default function Instructions() {
             <Card>
               <CardContent className="p-12 text-center">
                 <p className="text-muted-foreground">
-                  Henüz talimat eklenmemiş.
+                  No instructions added yet.
                 </p>
               </CardContent>
             </Card>

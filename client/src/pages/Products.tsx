@@ -21,16 +21,16 @@ export default function Products() {
 
   const addToCartMutation = trpc.cart.add.useMutation({
     onSuccess: () => {
-      toast.success("Ürün sepete eklendi!");
+      toast.success("Product added to cart!");
     },
     onError: (error) => {
-      toast.error(error.message || "Ürün eklenirken hata oluştu");
+      toast.error(error.message || "Error adding product");
     },
   });
 
   const handleAddToCart = (productId: number) => {
     if (!isAuthenticated) {
-      toast.error("Sepete ürün eklemek için giriş yapmalısınız");
+      toast.error("Sign in to add products to cart");
       return;
     }
     addToCartMutation.mutate({ productId, quantity: 1 });
@@ -53,10 +53,10 @@ export default function Products() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center space-y-6">
-          <h1 className="text-4xl font-bold">Ürünleri Görmek İçin Giriş Yapın</h1>
-          <p className="text-muted-foreground">Alışveriş yapmak için giriş yapmalısınız</p>
+          <h1 className="text-4xl font-bold">Sign In to View Products</h1>
+          <p className="text-muted-foreground">You must sign in to shop</p>
           <a href={getLoginUrl()}>
-            <Button size="lg">Giriş Yap</Button>
+            <Button size="lg">Sign In</Button>
           </a>
         </div>
       </div>
@@ -76,7 +76,7 @@ export default function Products() {
               <>
                 {/* Categories Grid */}
                 <div className="mb-8">
-                  <h1 className="text-3xl font-bold mb-8">Kategoriler</h1>
+                  <h1 className="text-3xl font-bold mb-8">Categories</h1>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {categories?.map((category) => (
                       <Card 
@@ -95,7 +95,7 @@ export default function Products() {
                         <CardContent className="p-6">
                           <h3 className="text-lg font-bold mb-2">{category.name}</h3>
                           <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
-                            {category.description || "Kategori açıklaması"}
+                            {category.description || "Category description"}
                           </p>
                         </CardContent>
                         <CardFooter className="p-6 pt-0">
@@ -103,7 +103,7 @@ export default function Products() {
                             onClick={() => handleViewProducts(category.id)}
                             className="w-full"
                           >
-                            Ürünleri Gör
+                            View Products
                           </Button>
                         </CardFooter>
                       </Card>
@@ -122,20 +122,18 @@ export default function Products() {
                       setExpandedCategoryId(undefined);
                     }}
                   >
-                    ← Kategorilere Dön
+                    ← Back to Categories
                   </Button>
                 </div>
 
                 {/* Products Grid */}
                 <div>
                   <h2 className="text-3xl font-bold mb-8">
-                    {categories?.find(c => c.id === selectedCategoryId)?.name} Ürünleri
+                    {categories?.find(c => c.id === selectedCategoryId)?.name} Products
                   </h2>
 
                   {isLoading ? (
-                    <div className="text-center py-12">
-                      <p className="text-muted-foreground">Ürünler yükleniyor...</p>
-                    </div>
+                    <div className="text-center py-12">                      <p className="text-muted-foreground">Loading products...</p>                    </div>
                   ) : products && products.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {products.map((product) => (
@@ -159,7 +157,7 @@ export default function Products() {
                                 ₺{parseFloat(product.price).toFixed(2)}
                               </span>
                               <span className="text-sm text-muted-foreground">
-                                Stok: {product.stock}
+                                Stock: {product.stock}
                               </span>
                             </div>
                           </CardContent>
@@ -170,7 +168,7 @@ export default function Products() {
                               className="w-full gap-2"
                             >
                               <ShoppingCart className="h-4 w-4" />
-                              Sepete Ekle
+                              Add to Cart
                             </Button>
                           </CardFooter>
                         </Card>
@@ -178,7 +176,7 @@ export default function Products() {
                     </div>
                   ) : (
                     <div className="text-center py-12">
-                      <p className="text-muted-foreground">Bu kategoride ürün bulunmamaktadır.</p>
+                      <p className="text-muted-foreground">No products in this category.</p>
                     </div>
                   )}
                 </div>
@@ -190,7 +188,7 @@ export default function Products() {
         {/* Footer */}
         <footer className="border-t border-border bg-card/50 py-8">
           <div className="container text-center text-muted-foreground">
-            <p>&copy; 2026 E-Ticaret Platformu. Tüm hakları saklıdır.</p>
+            <p>&copy; 2026 E-Commerce Platform. All rights reserved.</p>
           </div>
         </footer>
       </div>

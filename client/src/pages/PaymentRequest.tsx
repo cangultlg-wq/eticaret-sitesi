@@ -14,10 +14,10 @@ export default function PaymentRequest() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center space-y-6">
-          <h1 className="text-4xl font-bold">Kredi Eklemek İçin Giriş Yapın</h1>
-          <p className="text-muted-foreground">Bakiye yüklemek için giriş yapmalısınız</p>
+          <h1 className="text-4xl font-bold">Sign In to Add Credit</h1>
+          <p className="text-muted-foreground">You must sign in to add balance</p>
           <a href={getLoginUrl()}>
-            <Button size="lg">Giriş Yap</Button>
+            <Button size="lg">Sign In</Button>
           </a>
         </div>
       </div>
@@ -48,12 +48,12 @@ export default function PaymentRequest() {
             <div className="relative z-10 text-center space-y-8 px-4">
               <div className="space-y-4">
                 <MessageCircle className="h-20 w-20 text-primary mx-auto" />
-                <h1 className="text-5xl font-bold text-white">Kredi Ekle</h1>
+                <h1 className="text-5xl font-bold text-white">Add Credit</h1>
               </div>
 
               <div className="bg-white/10 backdrop-blur-md rounded-lg p-8 max-w-md mx-auto border border-white/20">
                 <p className="text-xl text-white mb-8 leading-relaxed">
-                  Ödeme Yapmak İçin Telegramdan İletişime Geçiniz
+                  Contact Us on Telegram to Make Payment
                 </p>
 
                 <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
@@ -62,13 +62,13 @@ export default function PaymentRequest() {
                     className="w-full gap-2 bg-gradient-to-r from-primary to-secondary hover:shadow-lg transition-all"
                   >
                     <MessageCircle className="h-5 w-5" />
-                    Telegram'da İletişime Geç
+                    Contact on Telegram
                   </Button>
                 </a>
               </div>
 
               <p className="text-white/70 text-sm max-w-md mx-auto">
-                Telegram üzerinden ödeme detaylarını paylaşacağız ve bakiyeniz hızlıca yüklenecektir.
+                We will share payment details via Telegram and your balance will be loaded quickly.
               </p>
             </div>
           </div>
@@ -77,7 +77,7 @@ export default function PaymentRequest() {
         {/* Footer */}
         <footer className="border-t border-border bg-card/50 py-8">
           <div className="container text-center text-muted-foreground">
-            <p>&copy; 2026 E-Ticaret Platformu. Tüm hakları saklıdır.</p>
+            <p>&copy; 2026 E-Commerce Platform. All rights reserved.</p>
           </div>
         </footer>
       </div>

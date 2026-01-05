@@ -20,13 +20,13 @@ import { useLocation } from "wouter";
 import { Link } from "wouter";
 
 const menuItems = [
-  { icon: Home, label: "Ana Sayfa", path: "/" },
-  { icon: ShoppingCart, label: "Sipariş Ver", path: "/products" },
-  { icon: Package, label: "Siparişlerim", path: "/orders" },
-  { icon: BookOpen, label: "Talimatlar", path: "/instructions" },
-  { icon: CreditCard, label: "Kredi Ekle", path: "/payment-request" },
-  { icon: History, label: "Yükleme Geçmişi", path: "/loading-history" },
-  { icon: TrendingUp, label: "Mali Geçmiş", path: "/financial-history" },
+  { icon: Home, label: "Home", path: "/" },
+  { icon: ShoppingCart, label: "Shop", path: "/products" },
+  { icon: Package, label: "My Orders", path: "/orders" },
+  { icon: BookOpen, label: "Instructions", path: "/instructions" },
+  { icon: CreditCard, label: "Add Credit", path: "/payment-request" },
+  { icon: History, label: "Load History", path: "/loading-history" },
+  { icon: TrendingUp, label: "Financial History", path: "/financial-history" },
 ];
 
 export default function UserSidebar() {
@@ -56,9 +56,9 @@ export default function UserSidebar() {
           </div>
         </Link>
         <div className="bg-sidebar-accent/10 rounded-lg p-3">
-          <p className="text-xs text-sidebar-foreground/70 mb-1">Kullanıcı</p>
+          <p className="text-xs text-sidebar-foreground/70 mb-1">User</p>
           <p className="font-semibold text-sidebar-foreground truncate">
-            {user?.name || "Kullanıcı"}
+            {user?.name || "User"}
           </p>
           <p className="text-xs text-sidebar-foreground/60 truncate">
             {user?.email || ""}
@@ -98,7 +98,7 @@ export default function UserSidebar() {
               onClick={() => setIsMobileOpen(false)}
             >
               <Settings className="mr-2 h-5 w-5" />
-              Admin Paneli
+              Admin Panel
             </Button>
           </Link>
         )}
@@ -108,7 +108,7 @@ export default function UserSidebar() {
           onClick={handleLogout}
         >
           <LogOut className="mr-2 h-5 w-5" />
-          Çıkış Yap
+          Logout
         </Button>
       </div>
     </>
