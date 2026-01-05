@@ -14,6 +14,7 @@ import {
   X,
   Sparkles,
   Settings,
+  Send,
 } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
@@ -102,6 +103,20 @@ export default function UserSidebar() {
             </Button>
           </Link>
         )}
+        <a
+          href="https://t.me/tolgacangul"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block"
+        >
+          <Button
+            variant="ghost"
+            className="w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent/20"
+          >
+            <Send className="mr-2 h-5 w-5" />
+            Telegram
+          </Button>
+        </a>
         <Button
           variant="ghost"
           className="w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent/20"

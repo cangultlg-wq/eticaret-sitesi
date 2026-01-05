@@ -179,3 +179,7 @@
 
 ## Bug Fixes (Yeni)
 - [x] Route parametresi ile "/" sayfasına erişildiğinde 404 hatası düzelt (/?from_webdev=1)
+
+
+## UI Geliştirilmeleri (Yeni)
+- [x] Sol sidebar'a Telegram yazısı ve amblemi ekle (t.me/tolgacangul)
