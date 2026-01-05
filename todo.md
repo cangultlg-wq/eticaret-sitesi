@@ -148,3 +148,4 @@
 - [x] Sign In sayfasında "WELCOME TO JNZ SHOP" yazısı ekle
 - [x] Arka plan görselleri ile carousel/slider ekle
 - [x] Sign In formunu güncelle
+- [x] Carousel görselleri kaldır - sayfayı basitleştir
