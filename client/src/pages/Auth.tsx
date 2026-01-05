@@ -137,6 +137,7 @@ export default function Auth() {
             </Button>
           </form>
 
+          {/* Kayıt seçeneği kapatıldı - sadece giriş
           <div className="mt-6 text-center">
             <p className="text-sm text-muted-foreground">
               {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
@@ -153,6 +154,7 @@ export default function Auth() {
               </button>
             </p>
           </div>
+          */}
         </CardContent>
       </Card>
     </div>

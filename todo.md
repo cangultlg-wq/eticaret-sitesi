@@ -183,3 +183,9 @@
 
 ## UI Geliştirilmeleri (Yeni)
 - [x] Sol sidebar'a Telegram yazısı ve amblemi ekle (t.me/tolgacangul)
+
+## Admin Hesabı ve Kayıt Kontrolü (Yeni)
+- [x] Veritabanına admin hesabı ekle (cangultlg@gmail.com / 1231235123Aq)
+- [x] Auth.tsx'de kayıt seçeneğini kapat - sadece giriş göster
+- [x] Admin panelinde kullanıcı oluşturma sayfası ekle
+- [ ] Admin tarafından kullanıcı oluşturma endpoint'i ekle (TODO: Backend endpoint yapılacak)

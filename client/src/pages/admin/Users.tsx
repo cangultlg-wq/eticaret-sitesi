@@ -17,7 +17,7 @@ import { toast } from "sonner";
 
 export default function AdminUsers() {
   const [editingUser, setEditingUser] = useState<any>(null);
-  const [editMode, setEditMode] = useState<"balance" | "info">("balance");
+  const [editMode, setEditMode] = useState<"balance" | "info" | "create">("balance");
   const utils = trpc.useUtils();
 
   const { data: users, isLoading } = trpc.admin.users.list.useQuery();
@@ -115,11 +115,22 @@ export default function AdminUsers() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold">Kullanıcılar</h1>
-          <p className="text-muted-foreground mt-2">
-            Kullanıcıları görüntüleyin, düzenleyin, yasaklayın ve yönetin
-          </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">Kullanıcılar</h1>
+            <p className="text-muted-foreground mt-2">
+              Kullanıcıları görüntüleyin, düzenleyin, yasaklayın ve yönetin
+            </p>
+          </div>
+          <Button
+            onClick={() => {
+              setEditingUser({ id: null, name: "", email: "", password: "" });
+              setEditMode("create");
+            }}
+            className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800"
+          >
+            + Yeni Kullanıcı
+          </Button>
         </div>
 
         {isLoading ? (
@@ -226,12 +237,52 @@ export default function AdminUsers() {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>
-                {editMode === "balance" ? "Bakiye Güncelle" : "Kullanıcı Bilgilerini Düzenle"}
+                {editMode === "balance" ? "Bakıye Güncelle" : editMode === "create" ? "Yeni Kullanıcı Oluştur" : "Kullanıcı Bilgilerini Düzenle"}
               </DialogTitle>
             </DialogHeader>
             {editingUser && (
               <>
-                {editMode === "balance" ? (
+                {editMode === "create" ? (
+                  <form onSubmit={(e) => {
+                    e.preventDefault();
+                    toast.info("Kullanıcı oluşturma özelliği yakında eklenecek");
+                  }} className="space-y-4">
+                    <div>
+                      <Label htmlFor="name">Ad Soyad *</Label>
+                      <Input
+                        id="name"
+                        name="name"
+                        type="text"
+                        placeholder="Ad Soyad"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="email">E-posta *</Label>
+                      <Input
+                        id="email"
+                        name="email"
+                        type="email"
+                        placeholder="E-posta"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="password">Parola *</Label>
+                      <Input
+                        id="password"
+                        name="password"
+                        type="password"
+                        placeholder="En az 6 karakter"
+                        required
+                        minLength={6}
+                      />
+                    </div>
+                    <Button type="submit" className="w-full">
+                      Kullanıcı Oluştur
+                    </Button>
+                  </form>
+                ) : editMode === "balance" ? (
                   <form onSubmit={handleUpdateBalance} className="space-y-4">
                     <div>
                       <p className="text-sm text-muted-foreground mb-4">

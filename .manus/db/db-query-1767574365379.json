@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE users SET passwordHash = '$2b$10$v3uZDZS36TfNCk5eoo5cXOXeMWFa5WShJimr5e47YmvtN4m6ZhftO' WHERE email = 'cangultlg@gmail.com'",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2zdAkqAktwVxZK4.root --database bWoye47uNPTFzoHT5ks5Lv --execute UPDATE users SET passwordHash = '$2b$10$v3uZDZS36TfNCk5eoo5cXOXeMWFa5WShJimr5e47YmvtN4m6ZhftO' WHERE email = 'cangultlg@gmail.com'",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1567
+}
