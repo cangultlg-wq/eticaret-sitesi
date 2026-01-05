@@ -1,5 +1,11 @@
 import UserSidebar from "@/components/UserSidebar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
@@ -40,20 +46,30 @@ export default function Instructions() {
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           ) : instructions && instructions.length > 0 ? (
-            <div className="grid gap-6">
-              {instructions?.map((instruction: any) => (
-                <Card key={instruction.id}>
-                  <CardHeader>
-                    <CardTitle>{instruction.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground whitespace-pre-wrap">
-                      {instruction.content}
-                    </p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+            <Card className="border">
+              <CardContent className="p-0">
+                <Accordion type="single" collapsible className="w-full">
+                  {instructions?.map((instruction: any, index: number) => (
+                    <AccordionItem 
+                      key={instruction.id} 
+                      value={`item-${instruction.id}`}
+                      className={index !== instructions.length - 1 ? "border-b" : ""}
+                    >
+                      <AccordionTrigger className="px-6 py-4 hover:bg-muted/50 transition-colors">
+                        <span className="text-left font-semibold text-base">
+                          {instruction.title}
+                        </span>
+                      </AccordionTrigger>
+                      <AccordionContent className="px-6 py-4 bg-muted/30">
+                        <p className="text-muted-foreground whitespace-pre-wrap">
+                          {instruction.content}
+                        </p>
+                      </AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
+              </CardContent>
+            </Card>
           ) : (
             <Card>
               <CardContent className="p-12 text-center">
