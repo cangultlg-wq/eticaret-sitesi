@@ -20,17 +20,7 @@ export default function UserHome() {
   });
 
   if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center space-y-6">
-          <h1 className="text-4xl font-bold">E-Ticaret Platformu</h1>
-          <p className="text-muted-foreground">Alışveriş yapmak için giriş yapın</p>
-          <a href={getLoginUrl()}>
-            <Button size="lg">Giriş Yap</Button>
-          </a>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   const balance = profile?.balance ? parseFloat(profile.balance) : 0;
