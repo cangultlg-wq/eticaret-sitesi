@@ -453,3 +453,35 @@ export async function getAllUsers() {
   if (!db) return [];
   return await db.select().from(users).orderBy(users.createdAt);
 }
+
+
+// ============================================
+// Özel Kimlik Doğrulama İşlemleri (Custom Auth)
+// ============================================
+export async function getUserByEmail(email: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+  return result[0];
+}
+
+export async function createUser(data: {
+  email: string;
+  name: string;
+  passwordHash: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(users).values({
+    email: data.email,
+    name: data.name,
+    passwordHash: data.passwordHash,
+    role: "user",
+    balance: "0.00",
+    isBanned: false,
+    loginMethod: "custom",
+  });
+  
+  return result;
+}

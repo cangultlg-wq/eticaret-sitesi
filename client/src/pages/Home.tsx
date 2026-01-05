@@ -10,9 +10,10 @@ import {
   TrendingUp, 
   CreditCard
 } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 
 export default function Home() {
+  const [, navigate] = useLocation();
   const { user, isAuthenticated } = useAuth();
   const { data: profile } = trpc.user.profile.useQuery(undefined, {
     enabled: isAuthenticated,
@@ -24,9 +25,13 @@ export default function Home() {
         <div className="text-center space-y-6">
           <h1 className="text-5xl md:text-6xl font-bold">WELCOME TO JNZ SHOP</h1>
           <p className="text-lg md:text-xl text-muted-foreground">Premium Digital Products for Your Business</p>
-          <a href={getLoginUrl()}>
-            <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-white">Sign In to Shop</Button>
-          </a>
+          <Button 
+            size="lg" 
+            className="bg-blue-600 hover:bg-blue-700 text-white"
+            onClick={() => navigate("/auth")}
+          >
+            Sign In to Shop
+          </Button>
         </div>
       </div>
     );

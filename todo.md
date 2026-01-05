@@ -149,3 +149,17 @@
 - [x] Arka plan görselleri ile carousel/slider ekle
 - [x] Sign In formunu güncelle
 - [x] Carousel görselleri kaldır - sayfayı basitleştir
+
+
+## Özel Giriş ve Kayıt Sistemi (Manus OAuth Yerine)
+- [x] Veritabanı şemasına email, password hash, createdAt alanları ekle
+- [x] Backend API'lerine register endpoint'i ekle (email ve şifre ile)
+- [x] Backend API'lerine login endpoint'i ekle (JWT token döndür)
+- [x] Backend API'lerine logout endpoint'i ekle
+- [x] Giriş sayfasını özel form ile güncelle
+- [x] Üye kayıt sayfasını oluştur
+- [x] Oturum yönetimini JWT ile güncelle
+- [x] Şifre hashleme (bcrypt) ekle
+- [x] Email validasyonu ekle
+- [x] Hata mesajları ekle (kullanıcı bulunamadı, şifre yanlış, vb.)
+- [x] Testleri güncelle
