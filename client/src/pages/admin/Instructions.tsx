@@ -21,7 +21,7 @@ export default function AdminInstructions() {
   const [editingInstruction, setEditingInstruction] = useState<any>(null);
   const utils = trpc.useUtils();
 
-  const { data: instructions, isLoading } = ((trpc as any).instructions.listAll.useQuery() as any);
+  const { data: instructionsList, isLoading } = ((trpc as any).instructions.listAll.useQuery() as any);
 
   const createMutation = ((trpc as any).instructions.create.useMutation({
     onSuccess: () => {
@@ -153,9 +153,9 @@ export default function AdminInstructions() {
               </Card>
             ))}
           </div>
-        ) : instructions && instructions.length > 0 ? (
+        ) : instructionsList && instructionsList.length > 0 ? (
           <div className="space-y-4">
-            {instructions?.map((instruction: any) => (
+            {instructionsList?.map((instruction: any) => (
               <Card key={instruction.id}>
                 <CardContent className="p-6">
                   <div className="flex items-start justify-between mb-4">
