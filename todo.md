@@ -195,3 +195,9 @@
 - [x] Sign In butonunun altına Telegram kayıt talimatı ekle (baloncuk)
 - [x] "To register, contact us via Telegram." yazısı ekle
 - [x] Yazıya tıklandığında t.me/tolgacangul adresine yönlendir
+
+## Admin Kullanıcı Oluşturma Backend (Yeni)
+- [x] Backend'de admin.users.create endpoint'i ekle
+- [x] Frontend'de kullanıcı oluşturma formu backend'e bağla
+- [x] Şifre hashleme ve validasyon ekle
+- [x] Testleri yaz ve çalıştır

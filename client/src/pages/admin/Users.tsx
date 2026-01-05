@@ -112,6 +112,26 @@ export default function AdminUsers() {
     }
   };
 
+  const createUserMutation = trpc.admin.users.create.useMutation({
+    onSuccess: () => {
+      toast.success("Kullanıcı başarıyla oluşturuldu!");
+      setEditingUser(null);
+      utils.admin.users.list.invalidate();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Kullanıcı oluşturma sırasında hata oluştu");
+    },
+  });
+
+  const handleCreateUser = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const name = formData.get("name") as string;
+    const email = formData.get("email") as string;
+    const password = formData.get("password") as string;
+    createUserMutation.mutate({ name, email, password });
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -243,10 +263,7 @@ export default function AdminUsers() {
             {editingUser && (
               <>
                 {editMode === "create" ? (
-                  <form onSubmit={(e) => {
-                    e.preventDefault();
-                    toast.info("Kullanıcı oluşturma özelliği yakında eklenecek");
-                  }} className="space-y-4">
+                  <form onSubmit={handleCreateUser} className="space-y-4">
                     <div>
                       <Label htmlFor="name">Ad Soyad *</Label>
                       <Input
@@ -278,8 +295,8 @@ export default function AdminUsers() {
                         minLength={6}
                       />
                     </div>
-                    <Button type="submit" className="w-full">
-                      Kullanıcı Oluştur
+                    <Button type="submit" className="w-full" disabled={createUserMutation.isPending}>
+                      {createUserMutation.isPending ? "Oluşturuluyor..." : "Kullanıcı Oluştur"}
                     </Button>
                   </form>
                 ) : editMode === "balance" ? (

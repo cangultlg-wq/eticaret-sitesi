@@ -398,6 +398,35 @@ export const appRouter = router({
           await db.deleteUser(input.id);
           return { success: true };
         }),
+      
+      create: adminProcedure
+        .input(z.object({
+          name: z.string().min(2),
+          email: z.string().email(),
+          password: z.string().min(6),
+        }))
+        .mutation(async ({ input }) => {
+          const existingUser = await db.getUserByEmail(input.email);
+          if (existingUser) {
+            throw new TRPCError({
+              code: "CONFLICT",
+              message: "Email already in use",
+            });
+          }
+
+          const passwordHash = await bcrypt.hash(input.password, 10);
+          const result = await db.createUser({
+            email: input.email,
+            name: input.name,
+            passwordHash,
+          });
+
+          return {
+            success: true,
+            userId: result.id,
+            message: "User created successfully",
+          };
+        })
     }),
 
     // Ödeme Talepleri Yönetimi
