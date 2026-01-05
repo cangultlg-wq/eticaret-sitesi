@@ -31,7 +31,7 @@ function Router() {
     <Switch>
       <Route path="/auth" component={Auth} />
       <Route path="/verify-email" component={VerifyEmail} />
-      <Route path={"/ "} component={Home} />
+      <Route path={"/"} component={Home} />
       <Route path="/products" component={Products} />
       <Route path="/product/:slug" component={ProductDetail} />
       <Route path="/cart" component={Cart} />

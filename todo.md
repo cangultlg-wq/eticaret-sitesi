@@ -175,3 +175,7 @@
 - [ ] Doğrulanmamış email'li kullanıcılar giriş yapamaz (TODO: login endpoint'inde kontrol ekle)
 - [x] Email onay token'ı expire zamanı ekle (24 saat)
 - [x] Testleri yaz ve çalıştır
+
+
+## Bug Fixes (Yeni)
+- [x] Route parametresi ile "/" sayfasına erişildiğinde 404 hatası düzelt (/?from_webdev=1)
