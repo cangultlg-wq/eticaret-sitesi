@@ -137,6 +137,24 @@ export default function Auth() {
             </Button>
           </form>
 
+          {/* Telegram Kayıt Talimatı */}
+          {isLogin && (
+            <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
+              <p className="text-sm text-center text-muted-foreground">
+                To register, contact us via{" "}
+                <a
+                  href="https://t.me/tolgacangul"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-semibold underline cursor-pointer"
+                >
+                  Telegram
+                </a>
+                .
+              </p>
+            </div>
+          )}
+
           {/* Kayıt seçeneği kapatıldı - sadece giriş
           <div className="mt-6 text-center">
             <p className="text-sm text-muted-foreground">

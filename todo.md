@@ -189,3 +189,9 @@
 - [x] Auth.tsx'de kayıt seçeneğini kapat - sadece giriş göster
 - [x] Admin panelinde kullanıcı oluşturma sayfası ekle
 - [ ] Admin tarafından kullanıcı oluşturma endpoint'i ekle (TODO: Backend endpoint yapılacak)
+
+
+## Sign In Sayfası Geliştirilmeleri (Yeni)
+- [x] Sign In butonunun altına Telegram kayıt talimatı ekle (baloncuk)
+- [x] "To register, contact us via Telegram." yazısı ekle
+- [x] Yazıya tıklandığında t.me/tolgacangul adresine yönlendir
