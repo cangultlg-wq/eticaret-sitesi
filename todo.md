@@ -207,3 +207,14 @@
 - [x] Home.tsx'de giriş yapmayan kullanıcıları Sign In'e yönlendirmesini kaldır
 - [x] Auth.tsx'de Manus OAuth bağlantılarını kaldır
 - [x] Email/şifre giriş yapınca direkt ana sayfaya yönlendir
+
+
+## Şifremi Unuttum Özelliği (Yeni)
+- [x] Veritabanı şemasına passwordResetToken ve passwordResetExpiry alanları ekle
+- [x] Backend'de forgot-password endpoint'i ekle (email gönderme)
+- [x] Backend'de reset-password endpoint'i ekle (token doğrulama ve şifre güncelleme)
+- [x] Frontend'de ForgotPassword sayfası oluştur
+- [x] Frontend'de ResetPassword sayfası oluştur
+- [x] Auth.tsx'de "Şifremi Unuttum" linki ekle
+- [x] Email ile şifre sıfırlama linki gönder
+- [x] Testleri yaz ve çalıştır

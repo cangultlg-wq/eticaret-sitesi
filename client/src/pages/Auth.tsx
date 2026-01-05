@@ -137,42 +137,32 @@ export default function Auth() {
             </Button>
           </form>
 
-          {/* Telegram Kayıt Talimatı */}
           {isLogin && (
-            <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
-              <p className="text-sm text-center text-muted-foreground">
-                To register, contact us via{" "}
+            <div className="mt-6 space-y-3">
+              <div className="p-4 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
+                <p className="text-sm text-center text-muted-foreground">
+                  To register, contact us via{" "}
+                  <a
+                    href="https://t.me/tolgacangul"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-semibold underline cursor-pointer"
+                  >
+                    Telegram
+                  </a>
+                  .
+                </p>
+              </div>
+              <div className="text-center">
                 <a
-                  href="https://t.me/tolgacangul"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-semibold underline cursor-pointer"
+                  href="/forgot-password"
+                  className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium underline"
                 >
-                  Telegram
+                  Şifremi Unuttum
                 </a>
-                .
-              </p>
+              </div>
             </div>
           )}
-
-          {/* Kayıt seçeneği kapatıldı - sadece giriş
-          <div className="mt-6 text-center">
-            <p className="text-sm text-muted-foreground">
-              {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
-              <button
-                onClick={() => {
-                  setIsLogin(!isLogin);
-                  setEmail("");
-                  setPassword("");
-                  setName("");
-                }}
-                className="text-blue-500 hover:text-blue-400 font-medium"
-              >
-                {isLogin ? "Sign Up" : "Sign In"}
-              </button>
-            </p>
-          </div>
-          */}
         </CardContent>
       </Card>
     </div>

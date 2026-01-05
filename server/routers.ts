@@ -124,6 +124,47 @@ export const appRouter = router({
         return { success: true };
       }),
     
+    forgotPassword: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+      }))
+      .mutation(async ({ input }) => {
+        const user = await db.getUserByEmail(input.email);
+        if (!user) {
+          return { success: true, message: "If email exists, reset link will be sent" };
+        }
+
+        const resetToken = await db.generatePasswordResetToken();
+        await db.setPasswordResetToken(user.id, resetToken);
+
+        const resetUrl = `http://localhost:5173/reset-password?token=${resetToken}`;
+        if (user.email) {
+          await sendVerificationEmail(user.email, "Password Reset", `Click here to reset your password: ${resetUrl}`);
+        }
+
+        return { success: true, message: "Password reset link sent to email" };
+      }),
+    
+    resetPassword: publicProcedure
+      .input(z.object({
+        token: z.string(),
+        newPassword: z.string().min(6),
+      }))
+      .mutation(async ({ input }) => {
+        const user = await db.verifyPasswordResetToken(input.token);
+        if (!user) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Invalid or expired reset token",
+          });
+        }
+
+        const newPasswordHash = await bcrypt.hash(input.newPassword, 10);
+        await db.resetUserPassword(user.id, newPasswordHash);
+
+        return { success: true, message: "Password reset successfully" };
+      }),
+    
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });

@@ -2,6 +2,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { cartItems, carts, categories, Category, InsertCategory, InsertPaymentRequest, InsertProduct, paymentRequests, PaymentRequest, Product, products, InsertUser, users, subcategories, Subcategory, InsertSubcategory, instructions, Instruction, InsertInstruction } from "../drizzle/schema";
 import { ENV } from './_core/env';
+import { randomBytes } from "crypto";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -537,4 +538,66 @@ export async function markEmailAsVerified(userId: number) {
     emailVerificationToken: null,
     emailVerificationTokenExpiry: null,
   }).where(eq(users.id, userId));
+}
+
+
+// Password Reset Token Functions
+export async function generatePasswordResetToken() {
+  return randomBytes(32).toString("hex");
+}
+
+export async function setPasswordResetToken(
+  userId: number,
+  token: string
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const expiryTime = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+  await db
+    .update(users)
+    .set({
+      passwordResetToken: token,
+      passwordResetTokenExpiry: expiryTime,
+    })
+    .where(eq(users.id, userId));
+}
+
+export async function verifyPasswordResetToken(token: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const user = await db
+    .select()
+    .from(users)
+    .where(eq(users.passwordResetToken, token))
+    .limit(1);
+
+  if (!user || user.length === 0) {
+    return null;
+  }
+
+  const resetUser = user[0];
+  if (
+    !resetUser.passwordResetTokenExpiry ||
+    new Date() > resetUser.passwordResetTokenExpiry
+  ) {
+    return null;
+  }
+
+  return resetUser;
+}
+
+export async function resetUserPassword(userId: number, newPasswordHash: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db
+    .update(users)
+    .set({
+      passwordHash: newPasswordHash,
+      passwordResetToken: null,
+      passwordResetTokenExpiry: null,
+    })
+    .where(eq(users.id, userId));
 }

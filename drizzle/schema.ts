@@ -24,6 +24,10 @@ export const users = mysqlTable("users", {
   emailVerificationToken: text("emailVerificationToken"),
   /** Email verification token expiry time */
   emailVerificationTokenExpiry: timestamp("emailVerificationTokenExpiry"),
+  /** Password reset token */
+  passwordResetToken: text("passwordResetToken"),
+  /** Password reset token expiry time */
+  passwordResetTokenExpiry: timestamp("passwordResetTokenExpiry"),
   role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
   balance: decimal("balance", { precision: 10, scale: 2 }).default("0.00").notNull(),
   isBanned: boolean("isBanned").default(false).notNull(),
