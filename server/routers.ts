@@ -6,6 +6,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import * as db from "./db";
 import bcrypt from "bcryptjs";
+import { sendVerificationEmail } from "./_core/emailService";
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -37,11 +38,27 @@ export const appRouter = router({
         }
 
         const passwordHash = await bcrypt.hash(input.password, 10);
-        await db.createUser({
+        const result = await db.createUser({
           email: input.email,
           name: input.name,
           passwordHash,
         });
+
+        // Email onay token'ı oluştur
+        const verificationToken = await db.generateEmailVerificationToken();
+        const userId = result.id;
+        await db.setEmailVerificationToken(userId, verificationToken);
+
+        // Email onay linki gönder
+        const emailSent = await sendVerificationEmail(
+          input.email,
+          input.name,
+          verificationToken
+        );
+
+        if (!emailSent) {
+          console.warn(`Failed to send verification email to ${input.email}`);
+        }
 
         return { success: true };
       }),
@@ -88,6 +105,23 @@ export const appRouter = router({
             role: user.role,
           },
         };
+      }),
+    
+    verifyEmail: publicProcedure
+      .input(z.object({
+        token: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        const user = await db.verifyEmailToken(input.token);
+        if (!user) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Invalid or expired verification token",
+          });
+        }
+
+        await db.markEmailAsVerified(user.id);
+        return { success: true };
       }),
     
     logout: publicProcedure.mutation(({ ctx }) => {

@@ -18,6 +18,12 @@ export const users = mysqlTable("users", {
   loginMethod: varchar("loginMethod", { length: 64 }),
   /** Bcrypt hashed password for custom authentication */
   passwordHash: text("passwordHash"),
+  /** Email verification status */
+  isEmailVerified: boolean("isEmailVerified").default(false).notNull(),
+  /** Email verification token */
+  emailVerificationToken: text("emailVerificationToken"),
+  /** Email verification token expiry time */
+  emailVerificationTokenExpiry: timestamp("emailVerificationTokenExpiry"),
   role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
   balance: decimal("balance", { precision: 10, scale: 2 }).default("0.00").notNull(),
   isBanned: boolean("isBanned").default(false).notNull(),

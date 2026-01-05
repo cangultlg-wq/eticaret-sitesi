@@ -483,5 +483,58 @@ export async function createUser(data: {
     loginMethod: "custom",
   });
   
-  return result;
+  // Yeni oluşturulan kullanıcıyı getir
+  const newUser = await db.select().from(users).where(eq(users.email, data.email)).limit(1);
+  return newUser[0];
+}
+
+
+// ============================================
+// Email Onay İşlemleri
+// ============================================
+export async function generateEmailVerificationToken(): Promise<string> {
+  // 32 karakter random token oluştur
+  return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+}
+
+export async function setEmailVerificationToken(userId: number, token: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Token'ı 24 saat geçerli olacak şekilde ayarla
+  const expiryTime = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  
+  await db.update(users).set({
+    emailVerificationToken: token,
+    emailVerificationTokenExpiry: expiryTime,
+  }).where(eq(users.id, userId));
+}
+
+export async function verifyEmailToken(token: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const user = await db.select().from(users).where(
+    eq(users.emailVerificationToken, token)
+  ).limit(1);
+  
+  if (!user[0]) return null;
+  
+  // Token'ın süresi geçip geçmediğini kontrol et
+  if (user[0].emailVerificationTokenExpiry && user[0].emailVerificationTokenExpiry < new Date()) {
+    return null; // Token süresi geçmiş
+  }
+  
+  return user[0];
+}
+
+export async function markEmailAsVerified(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(users).set({
+    isEmailVerified: true,
+    emailVerificationToken: null,
+    emailVerificationTokenExpiry: null,
+  }).where(eq(users.id, userId));
 }

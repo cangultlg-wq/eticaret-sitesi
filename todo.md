@@ -163,3 +163,15 @@
 - [x] Email validasyonu ekle
 - [x] Hata mesajları ekle (kullanıcı bulunamadı, şifre yanlış, vb.)
 - [x] Testleri güncelle
+
+
+## Email Onay Sistemi (Yeni)
+- [x] Veritabanı şemasına isEmailVerified ve emailVerificationToken alanları ekle
+- [x] Email gönderme servisi entegre et (Manus built-in API)
+- [x] Backend API'lerine email onay token oluşturma ekle
+- [x] Backend API'lerine email onay doğrulama endpoint'i ekle
+- [x] Kayıt sırasında onay email'i gönder
+- [x] Email onay sayfası oluştur (token doğrulama)
+- [ ] Doğrulanmamış email'li kullanıcılar giriş yapamaz (TODO: login endpoint'inde kontrol ekle)
+- [x] Email onay token'ı expire zamanı ekle (24 saat)
+- [x] Testleri yaz ve çalıştır
