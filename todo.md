@@ -223,3 +223,5 @@
 ## Bug Fixes (Devam)
 - [x] Sign In'den giriş yapınca Manus giriş ekranına yönlendiriliyordu - direkt ana sayfaya yönlendir
 - [x] Home.tsx'de giriş yapmayan kullanıcılar için "Alışveriş yapmak için giriş yapın" bölümünü kaldır
+
+- [x] Sign In'de giriş yapınca ana sayfaya yönlendirilmiyor - düzelt

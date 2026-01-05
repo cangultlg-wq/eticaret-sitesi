@@ -7,6 +7,7 @@ import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import * as db from "./db";
 import bcrypt from "bcryptjs";
 import { sendVerificationEmail } from "./_core/emailService";
+import { SignJWT } from "jose";
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -93,7 +94,12 @@ export const appRouter = router({
         }
 
         const cookieOptions = getSessionCookieOptions(ctx.req);
-        const sessionToken = JSON.stringify({ userId: user.id });
+        // JWT token oluştur
+        const secret = new TextEncoder().encode(process.env.JWT_SECRET || 'default-secret');
+        const sessionToken = await new SignJWT({ userId: user.id })
+          .setProtectedHeader({ alg: 'HS256' })
+          .setExpirationTime('7d')
+          .sign(secret);
         ctx.res.cookie(COOKIE_NAME, sessionToken, cookieOptions);
 
         return {
