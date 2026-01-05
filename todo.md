@@ -201,3 +201,9 @@
 - [x] Frontend'de kullanıcı oluşturma formu backend'e bağla
 - [x] Şifre hashleme ve validasyon ekle
 - [x] Testleri yaz ve çalıştır
+
+
+## Sign In Sayfası Düzeltmeleri (Yeni)
+- [x] Home.tsx'de giriş yapmayan kullanıcıları Sign In'e yönlendirmesini kaldır
+- [x] Auth.tsx'de Manus OAuth bağlantılarını kaldır
+- [x] Email/şifre giriş yapınca direkt ana sayfaya yönlendir
