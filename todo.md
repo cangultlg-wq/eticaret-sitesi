@@ -141,3 +141,10 @@
 - [x] Talimatlar sayfasını İngilizceye çevir
 - [x] Tüm toast mesajlarını İngilizceye çevir
 - [x] Admin paneli Türkçe kalacak
+
+
+## Sign In Sayfası Tasarımı (Yeni)
+- [x] Arka plan görselleri oluştur (Windows, Office, SEO, antivirüs, WordPress)
+- [x] Sign In sayfasında "WELCOME TO JNZ SHOP" yazısı ekle
+- [x] Arka plan görselleri ile carousel/slider ekle
+- [x] Sign In formunu güncelle

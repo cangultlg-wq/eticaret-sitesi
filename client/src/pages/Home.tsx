@@ -11,22 +11,72 @@ import {
   CreditCard
 } from "lucide-react";
 import { Link } from "wouter";
+import { useState, useEffect } from "react";
 
 export default function Home() {
   const { user, isAuthenticated } = useAuth();
   const { data: profile } = trpc.user.profile.useQuery(undefined, {
     enabled: isAuthenticated,
   });
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  const slides = [
+    { image: '/bg-windows.jpg', alt: 'Windows Software' },
+    { image: '/bg-office.jpg', alt: 'Office Products' },
+    { image: '/bg-seo.jpg', alt: 'SEO Tools' },
+    { image: '/bg-antivirus.jpg', alt: 'Antivirus Software' },
+    { image: '/bg-wordpress.jpg', alt: 'WordPress Themes' },
+  ];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center space-y-6">
-          <h1 className="text-4xl font-bold">E-Commerce Platform</h1>
-          <p className="text-muted-foreground">Sign in to start shopping</p>
+      <div className="min-h-screen flex items-center justify-center bg-background relative overflow-hidden">
+        {/* Carousel Background */}
+        <div className="absolute inset-0 z-0">
+          {slides.map((slide, index) => (
+            <div
+              key={index}
+              className={`absolute inset-0 transition-opacity duration-1000 ${
+                index === currentSlide ? 'opacity-100' : 'opacity-0'
+              }`}
+              style={{
+                backgroundImage: `url(${slide.image})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }}
+            />
+          ))}
+          {/* Overlay */}
+          <div className="absolute inset-0 bg-black/40" />
+        </div>
+
+        {/* Content */}
+        <div className="relative z-10 text-center space-y-6 text-white">
+          <h1 className="text-5xl md:text-6xl font-bold">WELCOME TO JNZ SHOP</h1>
+          <p className="text-lg md:text-xl text-gray-200">Premium Digital Products for Your Business</p>
           <a href={getLoginUrl()}>
-            <Button size="lg">Sign In</Button>
+            <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-white">Sign In to Shop</Button>
           </a>
+        </div>
+
+        {/* Slide Indicators */}
+        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-10 flex gap-2">
+          {slides.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => setCurrentSlide(index)}
+              className={`w-3 h-3 rounded-full transition-all ${
+                index === currentSlide ? 'bg-white w-8' : 'bg-white/50'
+              }`}
+            />
+          ))}
         </div>
       </div>
     );
