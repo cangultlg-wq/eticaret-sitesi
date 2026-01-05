@@ -218,3 +218,7 @@
 - [x] Auth.tsx'de "Şifremi Unuttum" linki ekle
 - [x] Email ile şifre sıfırlama linki gönder
 - [x] Testleri yaz ve çalıştır
+
+
+## Bug Fixes (Devam)
+- [x] Sign In'den giriş yapınca Manus giriş ekranına yönlendiriliyordu - direkt ana sayfaya yönlendir
