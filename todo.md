@@ -119,3 +119,13 @@
 - [x] Backend API'lerine Instructions CRUD endpoint'leri ekle
 - [x] Admin panelinde Instructions düzenleme sayfası oluştur
 - [x] Kullanıcı tarafında Instructions sayfasını dinamik olarak göster
+
+
+## Kullanıcı Yönetimi Özellikleri (Yeni)
+- [x] Veritabanı şemasına isBanned alanı ekle
+- [x] Backend API'lerine kullanıcı güncelleme endpoint'i ekle
+- [x] Backend API'lerine kullanıcı yasaklama endpoint'i ekle
+- [x] Backend API'lerine kullanıcı silme endpoint'i ekle
+- [x] Admin panelinde kullanıcı bilgilerini düzenleme modal'u ekle
+- [x] Admin panelinde kullanıcı yasaklama/kaldırma butonu ekle
+- [x] Admin panelinde kullanıcı silme butonu ekle

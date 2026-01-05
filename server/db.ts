@@ -381,12 +381,6 @@ export async function deductBalance(userId: number, amount: number): Promise<boo
   return true;
 }
 
-export async function getAllUsers() {
-  const db = await getDb();
-  if (!db) return [];
-  return await db.select().from(users);
-}
-
 // Instructions (Talimatlar) fonksiyonları
 export async function getInstructions() {
   const db = await getDb();
@@ -417,4 +411,45 @@ export async function deleteInstruction(id: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   await db.delete(instructions).where(eq(instructions.id, id));
+}
+
+// ============================================
+// Kullanıcı Yönetimi İşlemleri
+// ============================================
+export async function getUserById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+  return result[0];
+}
+
+export async function updateUser(id: number, data: Partial<InsertUser>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(users).set(data).where(eq(users.id, id));
+}
+
+export async function banUser(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(users).set({ isBanned: true }).where(eq(users.id, id));
+}
+
+export async function unbanUser(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(users).set({ isBanned: false }).where(eq(users.id, id));
+}
+
+export async function deleteUser(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(users).where(eq(users.id, id));
+}
+
+
+export async function getAllUsers() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(users).orderBy(users.createdAt);
 }

@@ -245,6 +245,12 @@ export const appRouter = router({
         return await db.getAllUsers();
       }),
       
+      getById: adminProcedure
+        .input(z.object({ id: z.number() }))
+        .query(async ({ input }) => {
+          return await db.getUserById(input.id);
+        }),
+      
       updateBalance: adminProcedure
         .input(z.object({
           userId: z.number(),
@@ -252,6 +258,39 @@ export const appRouter = router({
         }))
         .mutation(async ({ input }) => {
           await db.updateUserBalance(input.userId, input.balance);
+          return { success: true };
+        }),
+      
+      update: adminProcedure
+        .input(z.object({
+          id: z.number(),
+          name: z.string().optional(),
+          email: z.string().optional(),
+        }))
+        .mutation(async ({ input }) => {
+          const { id, ...data } = input;
+          await db.updateUser(id, data);
+          return { success: true };
+        }),
+      
+      ban: adminProcedure
+        .input(z.object({ id: z.number() }))
+        .mutation(async ({ input }) => {
+          await db.banUser(input.id);
+          return { success: true };
+        }),
+      
+      unban: adminProcedure
+        .input(z.object({ id: z.number() }))
+        .mutation(async ({ input }) => {
+          await db.unbanUser(input.id);
+          return { success: true };
+        }),
+      
+      delete: adminProcedure
+        .input(z.object({ id: z.number() }))
+        .mutation(async ({ input }) => {
+          await db.deleteUser(input.id);
           return { success: true };
         }),
     }),
