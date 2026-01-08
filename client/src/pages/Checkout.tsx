@@ -25,6 +25,18 @@ export default function Checkout() {
     enabled: isAuthenticated,
   });
 
+  const createOrderMutation = trpc.order.create.useMutation({
+    onSuccess: () => {
+      toast.success("Order created successfully!");
+      utils.cart.get.invalidate();
+      utils.user.profile.invalidate();
+      setLocation("/orders");
+    },
+    onError: (error) => {
+      toast.error(error.message || "Error creating order");
+    },
+  });
+
   const clearCartMutation = trpc.cart.clear.useMutation({
     onSuccess: () => {
       utils.cart.get.invalidate();
@@ -44,14 +56,27 @@ export default function Checkout() {
 
   const handlePayWithBalance = async () => {
     if (!hasEnoughBalance) {
-      toast.error("Yetersiz bakiye");
+      toast.error("Insufficient balance");
       return;
     }
 
-    // In a real implementation, this would create an order and deduct balance
-    toast.success("Sipariş başarıyla tamamlandı!");
-    await clearCartMutation.mutateAsync();
-    setLocation("/profile");
+    if (items.length === 0) {
+      toast.error("Cart is empty");
+      return;
+    }
+
+    // Create order with cart items
+    const orderItems = items.map((item) => ({
+      productId: item.productId,
+      quantity: item.quantity,
+      price: item.product?.price || "0",
+    }));
+
+    createOrderMutation.mutate({
+      items: orderItems,
+      totalAmount: total.toFixed(2),
+      telegramUsername,
+    });
   };
 
   const handleRequestBalance = () => {

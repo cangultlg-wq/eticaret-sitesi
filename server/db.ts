@@ -650,3 +650,21 @@ export async function deleteOrder(id: number): Promise<void> {
   // Siparişi sil
   await db.delete(orders).where(eq(orders.id, id));
 }
+
+export async function createOrderItem(data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return await db.insert(orderItems).values(data);
+}
+
+export async function updateProductStock(productId: number, quantityChange: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const product = await getProductById(productId);
+  if (!product) throw new Error("Product not found");
+  
+  const newStock = Math.max(0, product.stock + quantityChange);
+  await db.update(products).set({ stock: newStock }).where(eq(products.id, productId));
+}

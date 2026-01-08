@@ -288,6 +288,84 @@ export const appRouter = router({
     }),
   }),
 
+  // Sipariş API'leri (Protected)
+  order: router({
+    create: protectedProcedure
+      .input(z.object({
+        items: z.array(z.object({
+          productId: z.number(),
+          quantity: z.number().min(1),
+          price: z.string(),
+        })),
+        totalAmount: z.string(),
+        telegramUsername: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        // Kullanıcı bakiyesini kontrol et
+        const user = await db.getUserById(ctx.user.id);
+        if (!user) throw new TRPCError({ code: "NOT_FOUND", message: "User not found" });
+        
+        const userBalance = parseFloat(user.balance || "0");
+        const orderTotal = parseFloat(input.totalAmount);
+        
+        if (userBalance < orderTotal) {
+          throw new TRPCError({ code: "FORBIDDEN", message: "Insufficient balance" });
+        }
+        
+        // Stok kontrol et
+        for (const item of input.items) {
+          const product = await db.getProductById(item.productId);
+          if (!product || product.stock < item.quantity) {
+            throw new TRPCError({ code: "CONFLICT", message: `Insufficient stock for product ${item.productId}` });
+          }
+        }
+        
+        // Sipariş oluştur
+        const order = await db.createOrder({
+          userId: ctx.user.id,
+          totalAmount: input.totalAmount,
+          status: "pending",
+        });
+        
+        // Sipariş öğelerini ekle
+        for (const item of input.items) {
+          await db.createOrderItem({
+            orderId: order.id,
+            productId: item.productId,
+            quantity: item.quantity,
+            price: item.price,
+          });
+          
+          // Stokı düşür
+          await db.updateProductStock(item.productId, -item.quantity);
+        }
+        
+        // Bakiyeyi düşür
+        const newBalance = (userBalance - orderTotal).toFixed(2);
+        await db.updateUserBalance(ctx.user.id, parseFloat(newBalance));
+        
+        // Sepeti temizle
+        const cart = await db.getOrCreateCart(ctx.user.id);
+        await db.clearCart(cart.id);
+        
+        return order;
+      }),
+    
+    list: protectedProcedure.query(async ({ ctx }) => {
+      return await db.getOrdersByUserId(ctx.user.id);
+    }),
+    
+    getById: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ ctx, input }) => {
+        const order = await db.getOrderById(input.id);
+        if (!order || order.userId !== ctx.user.id) {
+          throw new TRPCError({ code: "FORBIDDEN", message: "Not authorized" });
+        }
+        return order;
+      }),
+  }),
+
   // Kullanıcı Profil
   user: router({
     profile: protectedProcedure.query(async ({ ctx }) => {
