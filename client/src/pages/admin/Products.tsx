@@ -77,13 +77,16 @@ export default function AdminProducts() {
   const handleImageUpload = async (file: File) => {
     setUploadingImage(true);
     try {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImageUrl(reader.result as string);
-        toast.success("Görsel yüklendi (geçici)");
-        setUploadingImage(false);
-      };
-      reader.readAsDataURL(file);
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      // Görsel URL'sini gir (örnek: https://example.com/image.jpg)
+      const url = prompt('Görsel URL\'sini girin (örn: https://example.com/image.jpg)');
+      if (url) {
+        setImageUrl(url);
+        toast.success("Görsel URL kaydedildi");
+      }
+      setUploadingImage(false);
     } catch (error) {
       toast.error("Görsel yüklenirken hata oluştu");
       setUploadingImage(false);
