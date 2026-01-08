@@ -19,65 +19,51 @@ import { toast } from "sonner";
 export default function AdminOrders() {
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [responseText, setResponseText] = useState("");
-  const [deletingOrderId, setDeletingOrderId] = useState<number | null>(null);
-  const [orders, setOrders] = useState([
-    {
-      id: 1,
-      userId: 1,
-      userName: "Tolga Cangül",
-      userEmail: "cangultlg@gmail.com",
-      totalAmount: "250.00",
-      status: "completed",
-      createdAt: new Date("2026-01-05"),
-      items: [
-        { id: 1, productName: "Product 1", quantity: 2, price: "125.00" },
-      ],
+  const utils = trpc.useUtils();
+
+  // Fetch orders from backend
+  const { data: orders, isLoading } = trpc.admin.orders.list.useQuery();
+
+  const deleteOrderMutation = trpc.admin.orders.delete.useMutation({
+    onSuccess: () => {
+      toast.success("Order deleted successfully!");
+      utils.admin.orders.list.invalidate();
+      setSelectedOrder(null);
     },
-    {
-      id: 2,
-      userId: 2,
-      userName: "John Doe",
-      userEmail: "john@example.com",
-      totalAmount: "150.00",
-      status: "pending",
-      createdAt: new Date("2026-01-06"),
-      items: [
-        { id: 2, productName: "Product 2", quantity: 1, price: "150.00" },
-      ],
+    onError: (error) => {
+      toast.error(error.message || "Error deleting order");
     },
-    {
-      id: 3,
-      userId: 3,
-      userName: "Jane Smith",
-      userEmail: "jane@example.com",
-      totalAmount: "300.00",
-      status: "cancelled",
-      createdAt: new Date("2026-01-07"),
-      items: [
-        { id: 3, productName: "Product 3", quantity: 3, price: "100.00" },
-      ],
+  });
+
+  const sendProductCodeMutation = trpc.admin.orders.sendProductCode.useMutation({
+    onSuccess: () => {
+      toast.success("Product code sent to customer!");
+      setResponseText("");
+      utils.admin.orders.list.invalidate();
+      setSelectedOrder(null);
     },
-  ]);
+    onError: (error) => {
+      toast.error(error.message || "Error sending product code");
+    },
+  });
 
   const handleDeleteOrder = (orderId: number) => {
     if (confirm("Are you sure you want to delete this order?")) {
-      setDeletingOrderId(orderId);
-      setTimeout(() => {
-        setOrders(orders.filter(o => o.id !== orderId));
-        toast.success("Order deleted successfully!");
-        setDeletingOrderId(null);
-        setSelectedOrder(null);
-      }, 300);
+      deleteOrderMutation.mutate({ id: orderId });
     }
   };
 
   const handleSendResponse = () => {
     if (!responseText.trim()) {
-      toast.error("Please enter a response message");
+      toast.error("Please enter a product code or message");
       return;
     }
-    toast.success("Response sent to customer!");
-    setResponseText("");
+    if (!selectedOrder) return;
+
+    sendProductCodeMutation.mutate({
+      orderId: selectedOrder.id,
+      productCode: responseText,
+    });
   };
 
   const getStatusIcon = (status: string) => {
@@ -116,9 +102,20 @@ export default function AdminOrders() {
           </p>
         </div>
 
-        {orders.length > 0 ? (
+        {isLoading ? (
           <div className="space-y-4">
-            {orders.map((order) => (
+            {[...Array(3)].map((_, i) => (
+              <Card key={i} className="animate-pulse">
+                <CardContent className="p-6">
+                  <div className="h-6 bg-muted rounded w-1/3 mb-2" />
+                  <div className="h-4 bg-muted rounded w-1/2" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : orders && orders.length > 0 ? (
+          <div className="space-y-4">
+            {orders.map((order: any) => (
               <Card key={order.id} className="border-2">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
@@ -130,28 +127,25 @@ export default function AdminOrders() {
                       </div>
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                         <div>
-                          <p className="text-muted-foreground">Customer</p>
-                          <p className="font-semibold">{order.userName}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {order.userEmail}
-                          </p>
+                          <p className="text-muted-foreground">User ID</p>
+                          <p className="font-semibold">{order.userId}</p>
                         </div>
                         <div>
                           <p className="text-muted-foreground">Date</p>
                           <p className="font-semibold">
-                            {order.createdAt.toLocaleDateString("en-US")}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-muted-foreground">Items</p>
-                          <p className="font-semibold">
-                            {order.items.length} item(s)
+                            {new Date(order.createdAt).toLocaleDateString("en-US")}
                           </p>
                         </div>
                         <div>
                           <p className="text-muted-foreground">Total</p>
                           <p className="font-bold text-primary text-lg">
                             ${parseFloat(order.totalAmount).toFixed(2)}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">Product Code</p>
+                          <p className="font-semibold">
+                            {order.productCode || "Not sent"}
                           </p>
                         </div>
                       </div>
@@ -169,7 +163,7 @@ export default function AdminOrders() {
                         variant="destructive"
                         size="sm"
                         onClick={() => handleDeleteOrder(order.id)}
-                        disabled={deletingOrderId === order.id}
+                        disabled={deleteOrderMutation.isPending}
                       >
                         <Trash2 className="mr-2 h-4 w-4" />
                         Delete
@@ -196,22 +190,22 @@ export default function AdminOrders() {
             </DialogHeader>
             {selectedOrder && (
               <div className="space-y-6">
-                {/* Customer Info */}
+                {/* Order Info */}
                 <div>
-                  <h3 className="font-bold mb-3">Customer Information</h3>
+                  <h3 className="font-bold mb-3">Order Information</h3>
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
-                      <p className="text-muted-foreground">Name</p>
-                      <p className="font-semibold">{selectedOrder.userName}</p>
+                      <p className="text-muted-foreground">Order ID</p>
+                      <p className="font-semibold">{selectedOrder.id}</p>
                     </div>
                     <div>
-                      <p className="text-muted-foreground">Email</p>
-                      <p className="font-semibold">{selectedOrder.userEmail}</p>
+                      <p className="text-muted-foreground">User ID</p>
+                      <p className="font-semibold">{selectedOrder.userId}</p>
                     </div>
                     <div>
-                      <p className="text-muted-foreground">Order Date</p>
+                      <p className="text-muted-foreground">Total Amount</p>
                       <p className="font-semibold">
-                        {selectedOrder.createdAt.toLocaleDateString("en-US")}
+                        ${parseFloat(selectedOrder.totalAmount).toFixed(2)}
                       </p>
                     </div>
                     <div>
@@ -220,60 +214,39 @@ export default function AdminOrders() {
                         {getStatusBadge(selectedOrder.status)}
                       </p>
                     </div>
+                    <div>
+                      <p className="text-muted-foreground">Order Date</p>
+                      <p className="font-semibold">
+                        {new Date(selectedOrder.createdAt).toLocaleDateString("en-US")}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">Product Code</p>
+                      <p className="font-semibold">
+                        {selectedOrder.productCode || "Not sent"}
+                      </p>
+                    </div>
                   </div>
                 </div>
 
-                {/* Order Items */}
-                <div>
-                  <h3 className="font-bold mb-3">Order Items</h3>
-                  <div className="space-y-2">
-                    {selectedOrder.items.map((item: any) => (
-                      <div
-                        key={item.id}
-                        className="flex justify-between items-center p-3 border rounded-lg"
-                      >
-                        <div>
-                          <p className="font-semibold">{item.productName}</p>
-                          <p className="text-sm text-muted-foreground">
-                            Qty: {item.quantity}
-                          </p>
-                        </div>
-                        <p className="font-bold">
-                          ${parseFloat(item.price).toFixed(2)}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Order Summary */}
-                <div className="bg-muted p-4 rounded-lg">
-                  <div className="flex justify-between items-center">
-                    <p className="font-bold text-lg">Total Amount</p>
-                    <p className="font-bold text-2xl text-primary">
-                      ${parseFloat(selectedOrder.totalAmount).toFixed(2)}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Send Response Section */}
-                <div className="border rounded-lg p-4 bg-blue-50">
+                {/* Send Product Code */}
+                <div className="bg-blue-50 dark:bg-blue-950 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
                   <h3 className="font-bold mb-3">Send Product Code to Customer</h3>
                   <div className="space-y-3">
                     <div>
-                      <Label htmlFor="response">Product Code / Message</Label>
+                      <Label htmlFor="productCode">Product Code or Message</Label>
                       <Textarea
-                        id="response"
-                        placeholder="Enter product code or any message for the customer (e.g., Product Code: ABC123XYZ)..."
+                        id="productCode"
+                        placeholder="Enter product code or delivery instructions..."
                         value={responseText}
                         onChange={(e) => setResponseText(e.target.value)}
-                        className="mt-2"
                         rows={3}
                       />
                     </div>
                     <Button
                       onClick={handleSendResponse}
-                      className="w-full bg-blue-600 hover:bg-blue-700"
+                      disabled={sendProductCodeMutation.isPending}
+                      className="w-full"
                     >
                       <Send className="mr-2 h-4 w-4" />
                       Send to Customer
@@ -281,21 +254,17 @@ export default function AdminOrders() {
                   </div>
                 </div>
 
-                {/* Action Buttons */}
+                {/* Delete Order */}
                 <div className="flex gap-2">
                   <Button
-                    variant="outline"
-                    className="flex-1"
-                    onClick={() => setSelectedOrder(null)}
-                  >
-                    Close
-                  </Button>
-                  <Button
                     variant="destructive"
-                    className="flex-1"
-                    onClick={() => handleDeleteOrder(selectedOrder.id)}
-                    disabled={deletingOrderId === selectedOrder.id}
+                    onClick={() => {
+                      handleDeleteOrder(selectedOrder.id);
+                    }}
+                    disabled={deleteOrderMutation.isPending}
+                    className="w-full"
                   >
+                    <Trash2 className="mr-2 h-4 w-4" />
                     Delete Order
                   </Button>
                 </div>

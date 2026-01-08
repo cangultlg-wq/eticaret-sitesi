@@ -71,6 +71,13 @@
       "when": 1767592325023,
       "tag": "0009_condemned_sunfire",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1767899509422,
+      "tag": "0010_luxuriant_thunderbird",
+      "breakpoints": true
     }
   ]
 }

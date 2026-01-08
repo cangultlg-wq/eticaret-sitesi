@@ -23,6 +23,7 @@ import { Link } from "wouter";
 const menuItems = [
   { icon: Home, label: "Home", path: "/" },
   { icon: ShoppingCart, label: "Shop", path: "/products" },
+  { icon: ShoppingCart, label: "My Cart", path: "/cart" },
   { icon: Package, label: "My Orders", path: "/orders" },
   { icon: BookOpen, label: "Instructions", path: "/instructions" },
   { icon: CreditCard, label: "Add Credit", path: "/payment-request" },

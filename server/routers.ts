@@ -476,6 +476,30 @@ export const appRouter = router({
         })
     }),
 
+    // Siparişler Yönetimi
+    orders: router({
+      list: adminProcedure.query(async () => {
+        return await db.getAllOrders();
+      }),
+      
+      delete: adminProcedure
+        .input(z.object({ id: z.number() }))
+        .mutation(async ({ input }) => {
+          await db.deleteOrder(input.id);
+          return { success: true };
+        }),
+      
+      sendProductCode: adminProcedure
+        .input(z.object({
+          orderId: z.number(),
+          productCode: z.string().min(1),
+        }))
+        .mutation(async ({ input }) => {
+          await db.updateOrder(input.orderId, { productCode: input.productCode });
+          return { success: true };
+        }),
+    }),
+
     // Ödeme Talepleri Yönetimi
     payments: router({
       list: adminProcedure.query(async () => {

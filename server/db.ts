@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { cartItems, carts, categories, Category, InsertCategory, InsertPaymentRequest, InsertProduct, paymentRequests, PaymentRequest, Product, products, InsertUser, users, subcategories, Subcategory, InsertSubcategory, instructions, Instruction, InsertInstruction } from "../drizzle/schema";
+import { cartItems, carts, categories, Category, InsertCategory, InsertPaymentRequest, InsertProduct, paymentRequests, PaymentRequest, Product, products, InsertUser, users, subcategories, Subcategory, InsertSubcategory, instructions, Instruction, InsertInstruction, orders, Order, InsertOrder, orderItems } from "../drizzle/schema";
 import { ENV } from './_core/env';
 import { randomBytes } from "crypto";
 
@@ -600,4 +600,53 @@ export async function resetUserPassword(userId: number, newPasswordHash: string)
       passwordResetTokenExpiry: null,
     })
     .where(eq(users.id, userId));
+}
+
+
+// ============================================
+// Sipariş İşlemleri
+// ============================================
+export async function getAllOrders(): Promise<Order[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(orders).orderBy(desc(orders.createdAt));
+}
+
+export async function getOrderById(id: number): Promise<Order | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
+  return result[0];
+}
+
+export async function getOrdersByUserId(userId: number): Promise<Order[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(orders).where(eq(orders.userId, userId)).orderBy(desc(orders.createdAt));
+}
+
+export async function createOrder(data: InsertOrder): Promise<Order> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(orders).values(data);
+  const newOrder = await db.select().from(orders).where(eq(orders.id, result[0].insertId as number)).limit(1);
+  return newOrder[0];
+}
+
+export async function updateOrder(id: number, data: Partial<InsertOrder>): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(orders).set(data).where(eq(orders.id, id));
+}
+
+export async function deleteOrder(id: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Siparişe ait ürünleri sil
+  await db.delete(orderItems).where(eq(orderItems.orderId, id));
+  // Siparişi sil
+  await db.delete(orders).where(eq(orders.id, id));
 }
