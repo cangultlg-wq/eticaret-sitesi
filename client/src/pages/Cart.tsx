@@ -1,15 +1,16 @@
 import { useAuth } from "@/_core/hooks/useAuth";
+import UserSidebar from "@/components/UserSidebar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { Minus, Plus, ShoppingBag, Sparkles, Trash2, User } from "lucide-react";
+import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { toast } from "sonner";
 
 export default function Cart() {
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [, setLocation] = useLocation();
   const utils = trpc.useUtils();
 
@@ -37,7 +38,7 @@ export default function Cart() {
       if (context?.previousData) {
         utils.cart.get.setData(undefined, context.previousData);
       }
-      toast.error("Miktar güncellenirken hata oluştu");
+      toast.error("Error updating quantity");
     },
     onSettled: () => {
       utils.cart.get.invalidate();
@@ -62,10 +63,10 @@ export default function Cart() {
       if (context?.previousData) {
         utils.cart.get.setData(undefined, context.previousData);
       }
-      toast.error("Ürün silinirken hata oluştu");
+      toast.error("Error removing item");
     },
     onSuccess: () => {
-      toast.success("Ürün sepetten çıkarıldı");
+      toast.success("Item removed from cart");
     },
     onSettled: () => {
       utils.cart.get.invalidate();
@@ -76,9 +77,9 @@ export default function Cart() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center">
         <ShoppingBag className="h-16 w-16 text-muted-foreground mb-4" />
-        <h2 className="text-2xl font-bold mb-2">Sepeti görüntülemek için giriş yapın</h2>
+        <h2 className="text-2xl font-bold mb-2">Sign in to view cart</h2>
         <a href={getLoginUrl()}>
-          <Button className="mt-4">Giriş Yap</Button>
+          <Button className="mt-4">Sign In</Button>
         </a>
       </div>
     );
@@ -105,46 +106,12 @@ export default function Cart() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      {/* Header */}
-      <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container py-4 flex items-center justify-between">
-          <Link href="/">
-            <div className="flex items-center gap-2 cursor-pointer">
-              <Sparkles className="h-6 w-6 text-primary" />
-              <span className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                E-Ticaret
-              </span>
-            </div>
-          </Link>
+    <div className="flex min-h-screen bg-background">
+      <UserSidebar />
 
-          <nav className="flex items-center gap-4">
-            <Link href="/products">
-              <Button variant="ghost">Ürünler</Button>
-            </Link>
-            <Link href="/cart">
-              <Button variant="ghost" size="icon">
-                <ShoppingBag className="h-5 w-5" />
-              </Button>
-            </Link>
-            <Link href="/profile">
-              <Button variant="ghost" size="icon">
-                <User className="h-5 w-5" />
-              </Button>
-            </Link>
-            {user?.role === "admin" && (
-              <Link href="/admin">
-                <Button variant="outline">Admin Panel</Button>
-              </Link>
-            )}
-          </nav>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="flex-1 py-12">
-        <div className="container max-w-5xl">
-          <h1 className="text-4xl font-bold mb-8">Sepetim</h1>
+      <main className="flex-1 md:ml-64 pt-16 md:pt-0">
+        <div className="p-6 md:p-8">
+          <h1 className="text-4xl font-bold mb-8">My Cart</h1>
 
           {isLoading ? (
             <div className="space-y-4">
@@ -163,16 +130,18 @@ export default function Cart() {
               ))}
             </div>
           ) : items.length === 0 ? (
-            <div className="text-center py-12">
-              <ShoppingBag className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-              <h2 className="text-2xl font-bold mb-2">Sepetiniz Boş</h2>
-              <p className="text-muted-foreground mb-6">
-                Alışverişe başlamak için ürünleri keşfedin
-              </p>
-              <Link href="/products">
-                <Button>Ürünleri Keşfet</Button>
-              </Link>
-            </div>
+            <Card className="border-2">
+              <CardContent className="p-12 text-center">
+                <ShoppingBag className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+                <h2 className="text-2xl font-bold mb-2">Your Cart is Empty</h2>
+                <p className="text-muted-foreground mb-6">
+                  Start shopping to add items to your cart
+                </p>
+                <Link href="/products">
+                  <Button>Explore Products</Button>
+                </Link>
+              </CardContent>
+            </Card>
           ) : (
             <div className="grid lg:grid-cols-3 gap-8">
               {/* Cart Items */}
@@ -265,15 +234,15 @@ export default function Cart() {
               <div className="lg:col-span-1">
                 <Card className="sticky top-24">
                   <CardContent className="p-6 space-y-4">
-                    <h2 className="text-xl font-bold">Sipariş Özeti</h2>
+                    <h2 className="text-xl font-bold">Order Summary</h2>
                     
                     <div className="space-y-2 border-t pt-4">
                       <div className="flex justify-between text-muted-foreground">
-                        <span>Ara Toplam</span>
+                        <span>Subtotal</span>
                         <span>${total.toFixed(2)}</span>
                       </div>
                       <div className="flex justify-between font-bold text-lg pt-2 border-t">
-                        <span>Toplam</span>
+                        <span>Total</span>
                         <span className="text-primary">${total.toFixed(2)}</span>
                       </div>
                     </div>
@@ -284,7 +253,7 @@ export default function Cart() {
                       onClick={handleCheckout}
                       disabled={items.length === 0}
                     >
-                      Ödemeye Geç
+                      Proceed to Checkout
                     </Button>
                   </CardContent>
                 </Card>
@@ -293,13 +262,6 @@ export default function Cart() {
           )}
         </div>
       </main>
-
-      {/* Footer */}
-      <footer className="border-t border-border bg-card/50 py-8">
-        <div className="container text-center text-muted-foreground">
-          <p>&copy; 2026 E-Ticaret Platformu. Tüm hakları saklıdır.</p>
-        </div>
-      </footer>
     </div>
   );
 }
