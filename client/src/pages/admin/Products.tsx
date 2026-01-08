@@ -175,7 +175,7 @@ export default function AdminProducts() {
                         <SelectValue placeholder="Alt kategori seçin" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">Seçilmedi</SelectItem>
+                        <SelectItem value="none">None</SelectItem>
                         {subcategories.map((subcat) => (
                           <SelectItem key={subcat.id} value={subcat.id.toString()}>
                             {subcat.name}
@@ -336,7 +336,7 @@ export default function AdminProducts() {
                         <SelectValue placeholder="Alt kategori seçin" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">Seçilmedi</SelectItem>
+                        <SelectItem value="none">None</SelectItem>
                         {subcategories.map((subcat) => (
                           <SelectItem key={subcat.id} value={subcat.id.toString()}>
                             {subcat.name}
