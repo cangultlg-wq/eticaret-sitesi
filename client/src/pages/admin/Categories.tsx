@@ -23,6 +23,8 @@ export default function AdminCategories() {
   const [isSubcatsOpen, setIsSubcatsOpen] = useState(false);
   const [newSubcatName, setNewSubcatName] = useState("");
   const [editingSubcat, setEditingSubcat] = useState<any>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [imageUrl, setImageUrl] = useState("");
   const utils = trpc.useUtils();
 
   const { data: categories, isLoading } = trpc.admin.categories.list.useQuery();
@@ -35,6 +37,7 @@ export default function AdminCategories() {
     onSuccess: () => {
       toast.success("Kategori başarıyla oluşturuldu!");
       setIsCreateOpen(false);
+      setImageUrl("");
       utils.admin.categories.list.invalidate();
     },
     onError: (error) => {
@@ -46,6 +49,7 @@ export default function AdminCategories() {
     onSuccess: () => {
       toast.success("Kategori başarıyla güncellendi!");
       setEditingCategory(null);
+      setImageUrl("");
       utils.admin.categories.list.invalidate();
     },
     onError: (error) => {
@@ -95,6 +99,22 @@ export default function AdminCategories() {
     },
   });
 
+  const handleImageUpload = async (file: File) => {
+    setUploadingImage(true);
+    try {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImageUrl(reader.result as string);
+        toast.success("Image uploaded (temporary)");
+        setUploadingImage(false);
+      };
+      reader.readAsDataURL(file);
+    } catch (error) {
+      toast.error("Error uploading image");
+      setUploadingImage(false);
+    }
+  };
+
   const handleCreate = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -102,7 +122,7 @@ export default function AdminCategories() {
       name: formData.get("name") as string,
       slug: formData.get("slug") as string,
       description: formData.get("description") as string || undefined,
-      imageUrl: formData.get("imageUrl") as string || undefined,
+      imageUrl: imageUrl || undefined,
     });
   };
 
@@ -115,7 +135,7 @@ export default function AdminCategories() {
       name: formData.get("name") as string,
       slug: formData.get("slug") as string,
       description: formData.get("description") as string || undefined,
-      imageUrl: formData.get("imageUrl") as string || undefined,
+      imageUrl: imageUrl || editingCategory.imageUrl,
     });
   };
 
@@ -196,8 +216,23 @@ export default function AdminCategories() {
                   <Textarea id="description" name="description" />
                 </div>
                 <div>
-                  <Label htmlFor="imageUrl">Görsel URL</Label>
-                  <Input id="imageUrl" name="imageUrl" type="url" />
+                  <Label>Kategori Görseli</Label>
+                  <div className="mt-2 space-y-2">
+                    <Input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleImageUpload(file);
+                      }}
+                      disabled={uploadingImage}
+                    />
+                    {imageUrl && (
+                      <div className="aspect-video rounded-lg overflow-hidden bg-muted">
+                        <img src={imageUrl} alt="Preview" className="w-full h-full object-cover" />
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <Button type="submit" className="w-full" disabled={createMutation.isPending}>
                   {createMutation.isPending ? "Oluşturuluyor..." : "Oluştur"}
@@ -316,13 +351,23 @@ export default function AdminCategories() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="edit-imageUrl">Görsel URL</Label>
-                  <Input
-                    id="edit-imageUrl"
-                    name="imageUrl"
-                    type="url"
-                    defaultValue={editingCategory.imageUrl || ""}
-                  />
+                  <Label>Kategori Görseli</Label>
+                  <div className="mt-2 space-y-2">
+                    <Input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleImageUpload(file);
+                      }}
+                      disabled={uploadingImage}
+                    />
+                    {imageUrl && (
+                      <div className="aspect-video rounded-lg overflow-hidden bg-muted">
+                        <img src={imageUrl} alt="Preview" className="w-full h-full object-cover" />
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <Button type="submit" className="w-full" disabled={updateMutation.isPending}>
                   {updateMutation.isPending ? "Güncelleniyor..." : "Güncelle"}
