@@ -4,17 +4,20 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { ShoppingCart, Sparkles } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import { useState } from "react";
-import { Link } from "wouter";
 import { toast } from "sonner";
 
 export default function Products() {
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | undefined>();
-  const [expandedCategoryId, setExpandedCategoryId] = useState<number | undefined>();
+  const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<number | undefined>();
 
   const { data: categories } = trpc.categories.list.useQuery();
+  const { data: subcategories } = trpc.subcategories.listByCategory.useQuery(
+    { categoryId: selectedCategoryId || 0 },
+    { enabled: !!selectedCategoryId && !selectedSubcategoryId }
+  );
   const { data: products, isLoading } = trpc.products.list.useQuery({
     categoryId: selectedCategoryId,
   });
@@ -34,19 +37,6 @@ export default function Products() {
       return;
     }
     addToCartMutation.mutate({ productId, quantity: 1 });
-  };
-
-  const handleCategoryClick = (categoryId: number) => {
-    if (expandedCategoryId === categoryId) {
-      setExpandedCategoryId(undefined);
-      setSelectedCategoryId(undefined);
-    } else {
-      setExpandedCategoryId(categoryId);
-    }
-  };
-
-  const handleViewProducts = (categoryId: number) => {
-    setSelectedCategoryId(categoryId);
   };
 
   if (!isAuthenticated) {
@@ -100,10 +90,10 @@ export default function Products() {
                         </CardContent>
                         <CardFooter className="p-6 pt-0">
                           <Button 
-                            onClick={() => handleViewProducts(category.id)}
+                            onClick={() => setSelectedCategoryId(category.id)}
                             className="w-full"
                           >
-                            View Products
+                            View Subcategories
                           </Button>
                         </CardFooter>
                       </Card>
@@ -111,7 +101,7 @@ export default function Products() {
                   </div>
                 </div>
               </>
-            ) : (
+            ) : !selectedSubcategoryId ? (
               <>
                 {/* Back Button */}
                 <div className="mb-8">
@@ -119,7 +109,81 @@ export default function Products() {
                     variant="outline"
                     onClick={() => {
                       setSelectedCategoryId(undefined);
-                      setExpandedCategoryId(undefined);
+                      setSelectedSubcategoryId(undefined);
+                    }}
+                  >
+                    ← Back to Categories
+                  </Button>
+                </div>
+
+                {/* Subcategories Grid */}
+                <div>
+                  <h2 className="text-3xl font-bold mb-8">
+                    {categories?.find(c => c.id === selectedCategoryId)?.name} - Subcategories
+                  </h2>
+
+                  {subcategories && subcategories.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {subcategories.map((subcategory) => (
+                        <Card 
+                          key={subcategory.id} 
+                          className="overflow-hidden cursor-pointer hover:shadow-lg transition-all group"
+                        >
+                          {subcategory.imageUrl && (
+                            <div className="relative h-40 bg-gradient-to-br from-primary/20 to-secondary/20 overflow-hidden">
+                              <img
+                                src={subcategory.imageUrl}
+                                alt={subcategory.name}
+                                className="w-full h-full object-cover group-hover:scale-110 transition-transform"
+                              />
+                            </div>
+                          )}
+                          <CardContent className="p-6">
+                            <h3 className="text-lg font-bold mb-2">{subcategory.name}</h3>
+                            <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
+                              {subcategory.description || "Subcategory description"}
+                            </p>
+                          </CardContent>
+                          <CardFooter className="p-6 pt-0">
+                            <Button 
+                              onClick={() => setSelectedSubcategoryId(subcategory.id)}
+                              className="w-full"
+                            >
+                              View Products
+                            </Button>
+                          </CardFooter>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-12">
+                      <p className="text-muted-foreground">No subcategories in this category.</p>
+                      <Button 
+                        variant="outline"
+                        onClick={() => setSelectedSubcategoryId(-1)}
+                        className="mt-4"
+                      >
+                        View All Products
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : (
+              <>
+                {/* Back Button */}
+                <div className="mb-8 flex gap-2">
+                  <Button 
+                    variant="outline"
+                    onClick={() => setSelectedSubcategoryId(undefined)}
+                  >
+                    ← Back to Subcategories
+                  </Button>
+                  <Button 
+                    variant="outline"
+                    onClick={() => {
+                      setSelectedCategoryId(undefined);
+                      setSelectedSubcategoryId(undefined);
                     }}
                   >
                     ← Back to Categories
@@ -129,11 +193,16 @@ export default function Products() {
                 {/* Products Grid */}
                 <div>
                   <h2 className="text-3xl font-bold mb-8">
-                    {categories?.find(c => c.id === selectedCategoryId)?.name} Products
+                    {selectedSubcategoryId === -1 
+                      ? `${categories?.find(c => c.id === selectedCategoryId)?.name} - All Products`
+                      : `${categories?.find(c => c.id === selectedCategoryId)?.name} - ${subcategories?.find(s => s.id === selectedSubcategoryId)?.name}`
+                    }
                   </h2>
 
                   {isLoading ? (
-                    <div className="text-center py-12">                      <p className="text-muted-foreground">Loading products...</p>                    </div>
+                    <div className="text-center py-12">
+                      <p className="text-muted-foreground">Loading products...</p>
+                    </div>
                   ) : products && products.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {products.map((product) => (
@@ -176,7 +245,7 @@ export default function Products() {
                     </div>
                   ) : (
                     <div className="text-center py-12">
-                      <p className="text-muted-foreground">No products in this category.</p>
+                      <p className="text-muted-foreground">No products in this subcategory.</p>
                     </div>
                   )}
                 </div>
