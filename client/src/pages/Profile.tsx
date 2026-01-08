@@ -27,9 +27,9 @@ export default function Profile() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center">
         <User className="h-16 w-16 text-muted-foreground mb-4" />
-        <h2 className="text-2xl font-bold mb-2">Profili görüntülemek için giriş yapın</h2>
+        <h2 className="text-2xl font-bold mb-2">Login to view your profile</h2>
         <a href={getLoginUrl()}>
-          <Button className="mt-4">Giriş Yap</Button>
+          <Button className="mt-4">Login</Button>
         </a>
       </div>
     );
@@ -43,21 +43,21 @@ export default function Profile() {
         return (
           <Badge variant="secondary" className="flex items-center gap-1">
             <Clock className="h-3 w-3" />
-            Beklemede
+            Pending
           </Badge>
         );
       case "approved":
         return (
           <Badge variant="default" className="flex items-center gap-1 bg-green-600">
             <CheckCircle className="h-3 w-3" />
-            Onaylandı
+            Approved
           </Badge>
         );
       case "rejected":
         return (
           <Badge variant="destructive" className="flex items-center gap-1">
             <XCircle className="h-3 w-3" />
-            Reddedildi
+            Rejected
           </Badge>
         );
       default:
@@ -74,14 +74,14 @@ export default function Profile() {
             <div className="flex items-center gap-2 cursor-pointer">
               <Sparkles className="h-6 w-6 text-primary" />
               <span className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                E-Ticaret
+                E-Commerce
               </span>
             </div>
           </Link>
 
           <nav className="flex items-center gap-4">
             <Link href="/products">
-              <Button variant="ghost">Ürünler</Button>
+              <Button variant="ghost">Products</Button>
             </Link>
             <Link href="/cart">
               <Button variant="ghost" size="icon">
@@ -94,9 +94,9 @@ export default function Profile() {
               </Button>
             </Link>
             {user?.role === "admin" && (
-              <Link href="/admin">
-                <Button variant="outline">Admin Panel</Button>
-              </Link>
+            <Link href="/admin">
+                <Button variant="outline">Admin</Button>
+            </Link>
             )}
           </nav>
         </div>
@@ -149,7 +149,7 @@ export default function Profile() {
               </CardHeader>
               <CardContent>
                 <div className="text-5xl font-bold text-primary mb-6">
-                  ₺{balance.toFixed(2)}
+                  ${balance.toFixed(2)}
                 </div>
                 <Link href="/payment-request">
                   <Button className="w-full" size="lg">
@@ -180,7 +180,7 @@ export default function Profile() {
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
                           <span className="text-2xl font-bold text-primary">
-                            ₺{parseFloat(request.amount).toFixed(2)}
+                            ${parseFloat(request.amount).toFixed(2)}
                           </span>
                           {getStatusBadge(request.status)}
                         </div>

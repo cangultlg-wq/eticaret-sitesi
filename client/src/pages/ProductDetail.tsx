@@ -150,7 +150,7 @@ export default function ProductDetail() {
               
               <div className="flex items-baseline gap-4 mb-6">
                 <span className="text-4xl font-bold text-primary">
-                  ₺{parseFloat(product.price).toFixed(2)}
+                  ${parseFloat(product.price).toFixed(2)}
                 </span>
                 <span className="text-muted-foreground">
                   {product.stock > 0 ? `${product.stock} adet stokta` : "Stokta yok"}

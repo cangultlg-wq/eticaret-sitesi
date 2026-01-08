@@ -154,7 +154,7 @@ export default function Products() {
                             </p>
                             <div className="flex items-center justify-between mb-4">
                               <span className="text-2xl font-bold text-primary">
-                                ₺{parseFloat(product.price).toFixed(2)}
+                                ${parseFloat(product.price).toFixed(2)}
                               </span>
                               <span className="text-sm text-muted-foreground">
                                 Stock: {product.stock}

@@ -225,3 +225,13 @@
 - [x] Home.tsx'de giriş yapmayan kullanıcılar için "Alışveriş yapmak için giriş yapın" bölümünü kaldır
 
 - [x] Sign In'de giriş yapınca ana sayfaya yönlendirilmiyor - düzelt
+
+
+## REST API Migration (Yeni)
+- [ ] tRPC ve Manus OAuth kodlarını kaldır
+- [ ] Clean REST API client oluştur (axios/fetch)
+- [ ] Login/Register flows'u REST API ile uyumlu hale getir
+- [ ] User context'i REST API ile güncelle
+- [ ] Environment variables (.env) ayarla
+- [ ] API endpoint'lerini belgelendir
+- [ ] Frontend'i test et ve production'a hazırla

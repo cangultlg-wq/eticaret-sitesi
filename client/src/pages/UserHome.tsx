@@ -49,7 +49,7 @@ export default function UserHome() {
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">Mevcut Bakiye</p>
-                    <p className="text-3xl font-bold text-primary">₺{balance.toFixed(2)}</p>
+                    <p className="text-3xl font-bold text-primary">${balance.toFixed(2)}</p>
                   </div>
                   <div className="h-12 w-12 rounded-full bg-gradient-to-br from-primary to-primary/50 flex items-center justify-center">
                     <CreditCard className="h-6 w-6 text-primary-foreground" />

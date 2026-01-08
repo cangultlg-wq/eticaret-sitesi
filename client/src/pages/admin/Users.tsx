@@ -24,53 +24,53 @@ export default function AdminUsers() {
 
   const updateBalanceMutation = trpc.admin.users.updateBalance.useMutation({
     onSuccess: () => {
-      toast.success("Bakiye başarıyla güncellendi!");
+      toast.success("Balance updated successfully!");
       setEditingUser(null);
       utils.admin.users.list.invalidate();
     },
     onError: (error) => {
-      toast.error(error.message || "Bakiye güncellenirken hata oluştu");
+      toast.error(error.message || "Error updating balance");
     },
   });
 
   const updateUserMutation = trpc.admin.users.update.useMutation({
     onSuccess: () => {
-      toast.success("Kullanıcı bilgileri başarıyla güncellendi!");
+      toast.success("User information updated successfully!");
       setEditingUser(null);
       utils.admin.users.list.invalidate();
     },
     onError: (error) => {
-      toast.error(error.message || "Güncelleme sırasında hata oluştu");
+      toast.error(error.message || "Error during update");
     },
   });
 
   const banUserMutation = trpc.admin.users.ban.useMutation({
     onSuccess: () => {
-      toast.success("Kullanıcı başarıyla yasaklandı!");
+      toast.success("User banned successfully!");
       utils.admin.users.list.invalidate();
     },
     onError: (error) => {
-      toast.error(error.message || "Yasaklama sırasında hata oluştu");
+      toast.error(error.message || "Error banning user");
     },
   });
 
   const unbanUserMutation = trpc.admin.users.unban.useMutation({
     onSuccess: () => {
-      toast.success("Kullanıcı yasağı kaldırıldı!");
+      toast.success("User ban removed!");
       utils.admin.users.list.invalidate();
     },
     onError: (error) => {
-      toast.error(error.message || "Yasak kaldırma sırasında hata oluştu");
+      toast.error(error.message || "Error removing ban");
     },
   });
 
   const deleteUserMutation = trpc.admin.users.delete.useMutation({
     onSuccess: () => {
-      toast.success("Kullanıcı başarıyla silindi!");
+      toast.success("User deleted successfully!");
       utils.admin.users.list.invalidate();
     },
     onError: (error) => {
-      toast.error(error.message || "Silme sırasında hata oluştu");
+      toast.error(error.message || "Error deleting user");
     },
   });
 
@@ -107,19 +107,19 @@ export default function AdminUsers() {
   };
 
   const handleDeleteUser = (userId: number) => {
-    if (confirm("Bu kullanıcıyı silmek istediğinizden emin misiniz?")) {
+    if (confirm("Are you sure you want to delete this user?")) {
       deleteUserMutation.mutate({ id: userId });
     }
   };
 
   const createUserMutation = trpc.admin.users.create.useMutation({
     onSuccess: () => {
-      toast.success("Kullanıcı başarıyla oluşturuldu!");
+      toast.success("User created successfully!");
       setEditingUser(null);
       utils.admin.users.list.invalidate();
     },
     onError: (error) => {
-      toast.error(error.message || "Kullanıcı oluşturma sırasında hata oluştu");
+      toast.error(error.message || "Error creating user");
     },
   });
 
@@ -137,9 +137,9 @@ export default function AdminUsers() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold">Kullanıcılar</h1>
+            <h1 className="text-3xl font-bold">Users</h1>
             <p className="text-muted-foreground mt-2">
-              Kullanıcıları görüntüleyin, düzenleyin, yasaklayın ve yönetin
+              View, edit, ban and manage users
             </p>
           </div>
           <Button
@@ -149,7 +149,7 @@ export default function AdminUsers() {
             }}
             className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800"
           >
-            + Yeni Kullanıcı
+            + New User
           </Button>
         </div>
 
@@ -181,26 +181,26 @@ export default function AdminUsers() {
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
                           <h3 className="font-semibold text-lg">
-                            {user.name || "İsimsiz Kullanıcı"}
+                            {user.name || "Unnamed User"}
                           </h3>
                           <Badge variant={user.role === "admin" ? "default" : "secondary"}>
-                            {user.role === "admin" ? "Admin" : "Kullanıcı"}
+                            {user.role === "admin" ? "Admin" : "User"}
                           </Badge>
                           {user.isBanned && (
-                            <Badge variant="destructive">Yasaklı</Badge>
+                            <Badge variant="destructive">Banned</Badge>
                           )}
                         </div>
                         <p className="text-sm text-muted-foreground">
-                          {user.email || "E-posta belirtilmemiş"}
+                          {user.email || "No email provided"}
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          Kayıt: {new Date(user.createdAt).toLocaleDateString("tr-TR")}
+                          Registered: {new Date(user.createdAt).toLocaleDateString("en-US")}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
                       <div className="text-right">
-                        <p className="text-sm text-muted-foreground mb-1">Bakiye</p>
+                        <p className="text-sm text-muted-foreground mb-1">Balance</p>
                         <p className="text-2xl font-bold text-primary">
                           ₺{parseFloat(user.balance || "0").toFixed(2)}
                         </p>
@@ -211,11 +211,11 @@ export default function AdminUsers() {
                           size="sm"
                           onClick={() => {
                             setEditingUser(user);
-                            setEditMode("info");
+                            setEditMode("balance");
                           }}
                         >
                           <Edit className="mr-2 h-4 w-4" />
-                          Düzenle
+                          Edit
                         </Button>
                         <Button
                           variant={user.isBanned ? "default" : "outline"}
@@ -224,7 +224,7 @@ export default function AdminUsers() {
                           disabled={unbanUserMutation.isPending || banUserMutation.isPending}
                         >
                           <Ban className="mr-2 h-4 w-4" />
-                          {user.isBanned ? "Yasağı Kaldır" : "Yasakla"}
+                          {user.isBanned ? "Remove Ban" : "Ban"}
                         </Button>
                         <Button
                           variant="destructive"
@@ -233,7 +233,7 @@ export default function AdminUsers() {
                           disabled={deleteUserMutation.isPending}
                         >
                           <Trash2 className="mr-2 h-4 w-4" />
-                          Sil
+                          Delete
                         </Button>
                       </div>
                     </div>
@@ -257,7 +257,7 @@ export default function AdminUsers() {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>
-                {editMode === "balance" ? "Bakıye Güncelle" : editMode === "create" ? "Yeni Kullanıcı Oluştur" : "Kullanıcı Bilgilerini Düzenle"}
+                {editMode === "balance" ? "Update Balance" : editMode === "create" ? "Create New User" : "Edit User Information"}
               </DialogTitle>
             </DialogHeader>
             {editingUser && (
@@ -265,32 +265,32 @@ export default function AdminUsers() {
                 {editMode === "create" ? (
                   <form onSubmit={handleCreateUser} className="space-y-4">
                     <div>
-                      <Label htmlFor="name">Ad Soyad *</Label>
+                      <Label htmlFor="name">Full Name *</Label>
                       <Input
                         id="name"
                         name="name"
                         type="text"
-                        placeholder="Ad Soyad"
+                        placeholder="Full Name"
                         required
                       />
                     </div>
                     <div>
-                      <Label htmlFor="email">E-posta *</Label>
+                      <Label htmlFor="email">Email *</Label>
                       <Input
                         id="email"
                         name="email"
                         type="email"
-                        placeholder="E-posta"
+                        placeholder="Email"
                         required
                       />
                     </div>
                     <div>
-                      <Label htmlFor="password">Parola *</Label>
+                      <Label htmlFor="password">Password *</Label>
                       <Input
                         id="password"
                         name="password"
                         type="password"
-                        placeholder="En az 6 karakter"
+                        placeholder="At least 6 characters"
                         required
                         minLength={6}
                       />
@@ -303,11 +303,11 @@ export default function AdminUsers() {
                   <form onSubmit={handleUpdateBalance} className="space-y-4">
                     <div>
                       <p className="text-sm text-muted-foreground mb-4">
-                        <strong>{editingUser.name || "İsimsiz Kullanıcı"}</strong> için yeni bakiye belirleyin
+                        <strong>{editingUser.name || "Unnamed User"}</strong> - Set new balance
                       </p>
                     </div>
                     <div>
-                      <Label htmlFor="balance">Yeni Bakiye (₺) *</Label>
+                      <Label htmlFor="balance">New Balance ($) *</Label>
                       <Input
                         id="balance"
                         name="balance"
@@ -323,29 +323,29 @@ export default function AdminUsers() {
                       className="w-full"
                       disabled={updateBalanceMutation.isPending}
                     >
-                      {updateBalanceMutation.isPending ? "Güncelleniyor..." : "Güncelle"}
+                      {updateBalanceMutation.isPending ? "Updating..." : "Update"}
                     </Button>
                   </form>
                 ) : (
                   <form onSubmit={handleUpdateInfo} className="space-y-4">
                     <div>
-                      <Label htmlFor="name">Ad Soyad</Label>
+                      <Label htmlFor="name">Full Name</Label>
                       <Input
                         id="name"
                         name="name"
                         type="text"
                         defaultValue={editingUser.name || ""}
-                        placeholder="Ad Soyad"
+                        placeholder="Full Name"
                       />
                     </div>
                     <div>
-                      <Label htmlFor="email">E-posta</Label>
+                      <Label htmlFor="email">Email</Label>
                       <Input
                         id="email"
                         name="email"
                         type="email"
                         defaultValue={editingUser.email || ""}
-                        placeholder="E-posta"
+                        placeholder="Email"
                       />
                     </div>
                     <Button
@@ -353,7 +353,7 @@ export default function AdminUsers() {
                       className="w-full"
                       disabled={updateUserMutation.isPending}
                     >
-                      {updateUserMutation.isPending ? "Güncelleniyor..." : "Güncelle"}
+                      {updateUserMutation.isPending ? "Updating..." : "Update"}
                     </Button>
                   </form>
                 )}

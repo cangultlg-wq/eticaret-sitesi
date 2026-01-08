@@ -37,7 +37,7 @@ export default function FinancialHistory() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">Toplam Gelen</p>
-                    <p className="text-3xl font-bold text-green-600">₺0.00</p>
+                    <p className="text-3xl font-bold text-green-600">$0.00</p>
                   </div>
                   <div className="h-12 w-12 rounded-full bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center">
                     <TrendingUp className="h-6 w-6 text-white" />
@@ -51,7 +51,7 @@ export default function FinancialHistory() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">Toplam Çıkan</p>
-                    <p className="text-3xl font-bold text-red-600">₺0.00</p>
+                    <p className="text-3xl font-bold text-red-600">$0.00</p>
                   </div>
                   <div className="h-12 w-12 rounded-full bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center">
                     <TrendingDown className="h-6 w-6 text-white" />
@@ -116,7 +116,7 @@ export default function FinancialHistory() {
                             ? 'text-green-600' 
                             : 'text-red-600'
                         }`}>
-                          {transaction.type === 'income' ? '+' : '-'}₺{Math.abs(transaction.amount).toFixed(2)}
+                          {transaction.type === 'income' ? '+' : '-'}${Math.abs(transaction.amount).toFixed(2)}
                         </p>
                       </div>
                     </div>

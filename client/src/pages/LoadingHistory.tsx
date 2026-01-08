@@ -75,13 +75,13 @@ export default function LoadingHistory() {
             <Card className="border-2">
               <CardContent className="p-6">
                 <p className="text-sm text-muted-foreground mb-1">Onaylanan Tutar</p>
-                <p className="text-3xl font-bold text-green-600">₺0.00</p>
+                <p className="text-3xl font-bold text-green-600">$0.00</p>
               </CardContent>
             </Card>
             <Card className="border-2">
               <CardContent className="p-6">
                 <p className="text-sm text-muted-foreground mb-1">Bekleyen Tutar</p>
-                <p className="text-3xl font-bold text-yellow-600">₺0.00</p>
+                <p className="text-3xl font-bold text-yellow-600">$0.00</p>
               </CardContent>
             </Card>
           </div>
@@ -120,7 +120,7 @@ export default function LoadingHistory() {
                           {getStatusIcon(request.status)}
                         </div>
                         <div>
-                          <p className="font-semibold">₺{request.amount.toFixed(2)}</p>
+                          <p className="font-semibold">${request.amount.toFixed(2)}</p>
                           <p className="text-sm text-muted-foreground">
                             {new Date(request.createdAt).toLocaleDateString("tr-TR", {
                               year: "numeric",

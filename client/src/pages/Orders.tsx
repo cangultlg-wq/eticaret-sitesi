@@ -13,14 +13,14 @@ export default function Orders() {
       <div className="min-h-screen flex items-center justify-center">
         <a href={getLoginUrl()}>
           <button className="px-4 py-2 bg-primary text-primary-foreground rounded">
-            Giriş Yap
+            Login
           </button>
         </a>
       </div>
     );
   }
 
-  const orders: any[] = []; // Şimdilik boş - daha sonra API'den gelecek
+  const orders: any[] = []; // Empty for now - will come from API later
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -28,7 +28,7 @@ export default function Orders() {
 
       <main className="flex-1 md:ml-64 pt-16 md:pt-0">
         <div className="p-6 md:p-8">
-          <h1 className="text-4xl font-bold mb-8">Siparişlerim</h1>
+          <h1 className="text-4xl font-bold mb-8">My Orders</h1>
 
           {orders.length === 0 ? (
             <Card className="border-2">
@@ -37,11 +37,11 @@ export default function Orders() {
                   <AlertCircle className="h-16 w-16 text-muted-foreground" />
                 </div>
                 <p className="text-muted-foreground mb-4">
-                  Henüz sipariş vermemişsiniz
+                  You haven't placed any orders yet
                 </p>
                 <a href="/products">
                   <button className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90">
-                    Alışveriş Yap
+                    Start Shopping
                   </button>
                 </a>
               </CardContent>
@@ -54,7 +54,7 @@ export default function Orders() {
                     <div className="flex items-center justify-between">
                       <CardTitle className="flex items-center gap-2">
                         <Package className="h-5 w-5" />
-                        Sipariş #{order.id}
+                        Order #{order.id}
                       </CardTitle>
                       <Badge>{order.status}</Badge>
                     </div>
@@ -62,21 +62,21 @@ export default function Orders() {
                   <CardContent>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       <div>
-                        <p className="text-sm text-muted-foreground">Tarih</p>
+                        <p className="text-sm text-muted-foreground">Date</p>
                         <p className="font-semibold">
-                          {new Date(order.createdAt).toLocaleDateString("tr-TR")}
+                          {new Date(order.createdAt).toLocaleDateString("en-US")}
                         </p>
                       </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">Tutar</p>
-                        <p className="font-semibold text-primary">₺{order.totalAmount}</p>
+                        <p className="text-sm text-muted-foreground">Amount</p>
+                        <p className="font-semibold text-primary">${order.totalAmount}</p>
                       </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">Ürün Sayısı</p>
+                        <p className="text-sm text-muted-foreground">Items</p>
                         <p className="font-semibold">{order.items?.length || 0}</p>
                       </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">Durum</p>
+                        <p className="text-sm text-muted-foreground">Status</p>
                         <p className="font-semibold">{order.status}</p>
                       </div>
                     </div>

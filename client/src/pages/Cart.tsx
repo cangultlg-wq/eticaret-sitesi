@@ -202,7 +202,7 @@ export default function Cart() {
                               {item.product.name}
                             </h3>
                             <p className="text-primary font-bold mb-3">
-                              ₺{parseFloat(item.product.price).toFixed(2)}
+                              ${parseFloat(item.product.price).toFixed(2)}
                             </p>
 
                             <div className="flex items-center gap-3">
@@ -270,11 +270,11 @@ export default function Cart() {
                     <div className="space-y-2 border-t pt-4">
                       <div className="flex justify-between text-muted-foreground">
                         <span>Ara Toplam</span>
-                        <span>₺{total.toFixed(2)}</span>
+                        <span>${total.toFixed(2)}</span>
                       </div>
                       <div className="flex justify-between font-bold text-lg pt-2 border-t">
                         <span>Toplam</span>
-                        <span className="text-primary">₺{total.toFixed(2)}</span>
+                        <span className="text-primary">${total.toFixed(2)}</span>
                       </div>
                     </div>
 

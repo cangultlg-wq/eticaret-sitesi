@@ -21,6 +21,7 @@ import AdminProducts from "./pages/admin/Products";
 import AdminUsers from "./pages/admin/Users";
 import AdminPayments from "./pages/admin/Payments";
 import AdminInstructions from "./pages/admin/Instructions";
+import AdminOrders from "./pages/admin/Orders";
 import UserHome from "./pages/UserHome";
 import Orders from "./pages/Orders";
 import FinancialHistory from "./pages/FinancialHistory";
@@ -47,6 +48,7 @@ function Router() {
       <Route path="/admin/products" component={AdminProducts} />
       <Route path="/admin/users" component={AdminUsers} />
       <Route path="/admin/payments" component={AdminPayments} />
+      <Route path="/admin/orders" component={AdminOrders} />
       <Route path="/admin/instructions" component={AdminInstructions} />
       <Route path="/home" component={UserHome} />
       <Route path="/orders" component={Orders} />

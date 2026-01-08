@@ -139,18 +139,18 @@ export default function Checkout() {
                         <div>
                           <p className="font-medium">{item.product.name}</p>
                           <p className="text-sm text-muted-foreground">
-                            {item.quantity} x ₺{parseFloat(item.product.price).toFixed(2)}
+                            {item.quantity} x ${parseFloat(item.product.price).toFixed(2)}
                           </p>
                         </div>
                         <p className="font-semibold">
-                          ₺{(parseFloat(item.product.price) * item.quantity).toFixed(2)}
+                          ${(parseFloat(item.product.price) * item.quantity).toFixed(2)}
                         </p>
                       </div>
                     );
                   })}
                   <div className="border-t pt-4 flex justify-between text-lg font-bold">
                     <span>Toplam</span>
-                    <span className="text-primary">₺{total.toFixed(2)}</span>
+                    <span className="text-primary">${total.toFixed(2)}</span>
                   </div>
                 </CardContent>
               </Card>
@@ -165,7 +165,7 @@ export default function Checkout() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-3xl font-bold text-primary mb-4">
-                    ₺{balance.toFixed(2)}
+                    ${balance.toFixed(2)}
                   </div>
                   
                   {hasEnoughBalance ? (

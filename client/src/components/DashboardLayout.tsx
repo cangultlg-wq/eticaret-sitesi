@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, Package, PanelLeft, ShoppingBag, Users, Wallet, BookOpen } from "lucide-react";
+import { LayoutDashboard, LogOut, Package, PanelLeft, ShoppingBag, Users, Wallet, BookOpen, ShoppingCart } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -29,11 +29,12 @@ import { Button } from "./ui/button";
 
 const menuItems = [
   { icon: LayoutDashboard, label: "Dashboard", path: "/admin" },
-  { icon: Package, label: "Kategoriler", path: "/admin/categories" },
-  { icon: ShoppingBag, label: "Ürünler", path: "/admin/products" },
-  { icon: Users, label: "Kullanıcılar", path: "/admin/users" },
-  { icon: Wallet, label: "Ödeme Talepleri", path: "/admin/payments" },
-  { icon: BookOpen, label: "Talimatları Düzenle", path: "/admin/instructions" },
+  { icon: Package, label: "Categories", path: "/admin/categories" },
+  { icon: ShoppingBag, label: "Products", path: "/admin/products" },
+  { icon: ShoppingCart, label: "Orders", path: "/admin/orders" },
+  { icon: Users, label: "Users", path: "/admin/users" },
+  { icon: Wallet, label: "Payments", path: "/admin/payments" },
+  { icon: BookOpen, label: "Instructions", path: "/admin/instructions" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";

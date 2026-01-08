@@ -199,7 +199,7 @@ export default function AdminProducts() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="price">Fiyat (₺) *</Label>
+                    <Label htmlFor="price">Price ($) *</Label>
                     <Input id="price" name="price" type="number" step="0.01" min="0" required />
                   </div>
                   <div>
@@ -268,7 +268,7 @@ export default function AdminProducts() {
                   <p className="text-sm text-muted-foreground mb-2">Slug: {product.slug}</p>
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-lg font-bold text-primary">
-                      ₺{parseFloat(product.price).toFixed(2)}
+                      ${parseFloat(product.price).toFixed(2)}
                     </span>
                     <span className="text-sm text-muted-foreground">
                       Stok: {product.stock}
@@ -360,7 +360,7 @@ export default function AdminProducts() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="price">Fiyat (₺) *</Label>
+                    <Label htmlFor="price">Price ($) *</Label>
                     <Input id="price" name="price" type="number" step="0.01" min="0" required defaultValue={editingProduct.price} />
                   </div>
                   <div>

@@ -1,41 +1,46 @@
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
-import { Package, ShoppingBag, Users, Wallet } from "lucide-react";
+import { Package, ShoppingBag, Users, Wallet, ShoppingCart } from "lucide-react";
 
 export default function AdminDashboard() {
   const { data: categories } = trpc.admin.categories.list.useQuery();
   const { data: products } = trpc.admin.products.list.useQuery();
   const { data: users } = trpc.admin.users.list.useQuery();
   const { data: payments } = trpc.admin.payments.list.useQuery();
+  // Orders will be fetched from the Orders page
+  const orders: any[] = [];
 
   const pendingPayments = payments?.filter((p) => p.status === "pending").length || 0;
+  const totalOrders = orders.length || 0;
+  const completedOrders = orders.filter((o: any) => o.status === "completed").length || 0;
 
   const stats = [
     {
-      title: "Toplam Kategori",
+      title: "Total Categories",
       value: categories?.length || 0,
       icon: Package,
       gradient: "from-blue-500 to-blue-600",
     },
     {
-      title: "Toplam Ürün",
+      title: "Total Products",
       value: products?.length || 0,
       icon: ShoppingBag,
       gradient: "from-green-500 to-green-600",
     },
     {
-      title: "Toplam Kullanıcı",
+      title: "Total Users",
       value: users?.length || 0,
       icon: Users,
       gradient: "from-purple-500 to-purple-600",
     },
     {
-      title: "Bekleyen Ödemeler",
+      title: "Pending Payments",
       value: pendingPayments,
       icon: Wallet,
       gradient: "from-orange-500 to-orange-600",
     },
+
   ];
 
   return (
@@ -44,7 +49,7 @@ export default function AdminDashboard() {
         <div>
           <h1 className="text-3xl font-bold">Admin Dashboard</h1>
           <p className="text-muted-foreground mt-2">
-            E-ticaret platformunuzun genel görünümü
+            Overview of your e-commerce platform
           </p>
         </div>
 
@@ -69,7 +74,7 @@ export default function AdminDashboard() {
         <div className="grid gap-6 md:grid-cols-2">
           <Card>
             <CardHeader>
-              <CardTitle>Son Eklenen Ürünler</CardTitle>
+              <CardTitle>Recent Products</CardTitle>
             </CardHeader>
             <CardContent>
               {products && products.length > 0 ? (
@@ -82,18 +87,18 @@ export default function AdminDashboard() {
                       <div>
                         <p className="font-medium">{product.name}</p>
                         <p className="text-sm text-muted-foreground">
-                          Stok: {product.stock}
+                          Stock: {product.stock}
                         </p>
                       </div>
                       <p className="font-bold text-primary">
-                        ₺{parseFloat(product.price).toFixed(2)}
+                        ${parseFloat(product.price).toFixed(2)}
                       </p>
                     </div>
                   ))}
                 </div>
               ) : (
                 <p className="text-muted-foreground text-center py-4">
-                  Henüz ürün eklenmemiş
+                  No products yet
                 </p>
               )}
             </CardContent>
@@ -101,7 +106,7 @@ export default function AdminDashboard() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Bekleyen Ödeme Talepleri</CardTitle>
+              <CardTitle>Pending Payments</CardTitle>
             </CardHeader>
             <CardContent>
               {payments && pendingPayments > 0 ? (
@@ -115,20 +120,20 @@ export default function AdminDashboard() {
                         className="flex items-center justify-between p-3 border rounded-lg"
                       >
                         <div>
-                          <p className="font-medium">Kullanıcı ID: {payment.userId}</p>
+                          <p className="font-medium">User ID: {payment.userId}</p>
                           <p className="text-sm text-muted-foreground">
-                            {new Date(payment.createdAt).toLocaleDateString("tr-TR")}
+                            {new Date(payment.createdAt).toLocaleDateString("en-US")}
                           </p>
                         </div>
                         <p className="font-bold text-primary">
-                          ₺{parseFloat(payment.amount).toFixed(2)}
+                          ${parseFloat(payment.amount).toFixed(2)}
                         </p>
                       </div>
                     ))}
                 </div>
               ) : (
                 <p className="text-muted-foreground text-center py-4">
-                  Bekleyen ödeme talebi yok
+                  No pending payments
                 </p>
               )}
             </CardContent>
