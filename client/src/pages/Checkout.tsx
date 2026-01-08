@@ -88,9 +88,9 @@ export default function Checkout() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center">
         <ShoppingBag className="h-16 w-16 text-muted-foreground mb-4" />
-        <h2 className="text-2xl font-bold mb-2">Ödeme yapmak için giriş yapın</h2>
+        <h2 className="text-2xl font-bold mb-2">Sign in to proceed with payment</h2>
         <a href={getLoginUrl()}>
-          <Button className="mt-4">Giriş Yap</Button>
+          <Button className="mt-4">Sign In</Button>
         </a>
       </div>
     );
@@ -100,9 +100,9 @@ export default function Checkout() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center">
         <ShoppingBag className="h-16 w-16 text-muted-foreground mb-4" />
-        <h2 className="text-2xl font-bold mb-2">Sepetiniz Boş</h2>
+        <h2 className="text-2xl font-bold mb-2">Your Cart is Empty</h2>
         <Link href="/products">
-          <Button className="mt-4">Ürünleri Keşfet</Button>
+          <Button className="mt-4">Explore Products</Button>
         </Link>
       </div>
     );
@@ -121,7 +121,7 @@ export default function Checkout() {
             <div>
               <Card>
                 <CardHeader>
-                  <CardTitle>Sipariş Özeti</CardTitle>
+                  <CardTitle>Order Summary</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {items.map((item) => {
@@ -141,7 +141,7 @@ export default function Checkout() {
                     );
                   })}
                   <div className="border-t pt-4 flex justify-between text-lg font-bold">
-                    <span>Toplam</span>
+                    <span>Total</span>
                     <span className="text-primary">${total.toFixed(2)}</span>
                   </div>
                 </CardContent>
@@ -153,7 +153,7 @@ export default function Checkout() {
               {/* Current Balance */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Mevcut Bakiyeniz</CardTitle>
+                  <CardTitle>Your Current Balance</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="text-3xl font-bold text-primary mb-4">
@@ -164,14 +164,14 @@ export default function Checkout() {
                     <Alert className="bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800">
                       <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
                       <AlertDescription className="text-green-800 dark:text-green-200">
-                        Bakiyeniz bu siparişi tamamlamak için yeterli
+                        Your balance is sufficient to complete this order
                       </AlertDescription>
                     </Alert>
                   ) : (
                     <Alert variant="destructive">
                       <AlertCircle className="h-4 w-4" />
                       <AlertDescription>
-                        Yetersiz bakiye. Bakiye yüklemek için aşağıdaki butonu kullanın.
+                        Insufficient balance. Use the button below to load balance.
                       </AlertDescription>
                     </Alert>
                   )}
@@ -182,7 +182,7 @@ export default function Checkout() {
                     onClick={handlePayWithBalance}
                     disabled={!hasEnoughBalance}
                   >
-                    Bakiye ile Öde
+                    Pay with Balance
                   </Button>
                 </CardContent>
               </Card>
@@ -190,12 +190,11 @@ export default function Checkout() {
               {/* Load Balance via Telegram */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Bakiye Yükle</CardTitle>
+                  <CardTitle>Load Balance</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <p className="text-sm text-muted-foreground">
-                    Bakiye yüklemek için Telegram üzerinden bizimle iletişime geçin.
-                    Ödemenizi yaptıktan sonra bakiyeniz hesabınıza yüklenecektir.
+                    Contact us via Telegram to load balance. After payment, your balance will be credited to your account.
                   </p>
 
                   <Button
@@ -204,7 +203,7 @@ export default function Checkout() {
                     size="lg"
                     onClick={handleRequestBalance}
                   >
-                    Telegram ile Bakiye Yükle
+                    Load Balance via Telegram
                   </Button>
                 </CardContent>
               </Card>
