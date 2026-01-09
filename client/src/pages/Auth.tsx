@@ -31,7 +31,7 @@ export default function Auth() {
         });
 
         if (result.success) {
-          toast.success("Giriş başarılı!");
+          toast.success("Login successful!");
           navigate("/home");
         }
       } else {
@@ -43,7 +43,7 @@ export default function Auth() {
         });
 
         if (result.success) {
-          toast.success("Kayıt başarılı! Lütfen giriş yapın.");
+          toast.success("Registration successful! Please sign in.");
           setIsLogin(true);
           setEmail("");
           setPassword("");
@@ -158,7 +158,7 @@ export default function Auth() {
                   href="/forgot-password"
                   className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium underline"
                 >
-                  Şifremi Unuttum
+                  Forgot Password
                 </a>
               </div>
             </div>
