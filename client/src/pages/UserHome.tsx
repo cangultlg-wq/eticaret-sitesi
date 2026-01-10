@@ -35,9 +35,9 @@ export default function UserHome() {
         <div className="p-6 md:p-8">
           {/* Welcome Section */}
           <div className="mb-8">
-            <h1 className="text-4xl font-bold mb-2">Hoş Geldiniz, {user?.name}!</h1>
+            <h1 className="text-4xl font-bold mb-2">Welcome, {user?.name}!</h1>
             <p className="text-muted-foreground">
-              Alışveriş yapmak için ürünleri keşfetmeye başlayın
+              Start exploring products to begin shopping
             </p>
           </div>
 
@@ -48,7 +48,7 @@ export default function UserHome() {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <p className="text-sm text-muted-foreground mb-1">Mevcut Bakiye</p>
+                    <p className="text-sm text-muted-foreground mb-1">Current Balance</p>
                     <p className="text-3xl font-bold text-primary">${balance.toFixed(2)}</p>
                   </div>
                   <div className="h-12 w-12 rounded-full bg-gradient-to-br from-primary to-primary/50 flex items-center justify-center">
@@ -57,7 +57,7 @@ export default function UserHome() {
                 </div>
                 <Link href="/payment-request">
                   <Button size="sm" className="w-full">
-                    Bakiye Yükle
+                    Load Balance
                   </Button>
                 </Link>
               </CardContent>
@@ -68,7 +68,7 @@ export default function UserHome() {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <p className="text-sm text-muted-foreground mb-1">Alışveriş Yap</p>
+                    <p className="text-sm text-muted-foreground mb-1">Shop</p>
                     <p className="text-3xl font-bold text-primary">0</p>
                   </div>
                   <div className="h-12 w-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
@@ -77,7 +77,7 @@ export default function UserHome() {
                 </div>
                 <Link href="/products">
                   <Button size="sm" className="w-full">
-                    Ürünleri Gör
+                    View Products
                   </Button>
                 </Link>
               </CardContent>
@@ -88,7 +88,7 @@ export default function UserHome() {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <p className="text-sm text-muted-foreground mb-1">Siparişlerim</p>
+                    <p className="text-sm text-muted-foreground mb-1">My Orders</p>
                     <p className="text-3xl font-bold text-primary">0</p>
                   </div>
                   <div className="h-12 w-12 rounded-full bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center">
@@ -97,7 +97,7 @@ export default function UserHome() {
                 </div>
                 <Link href="/orders">
                   <Button size="sm" className="w-full">
-                    Siparişleri Gör
+                    View Orders
                   </Button>
                 </Link>
               </CardContent>
@@ -111,14 +111,14 @@ export default function UserHome() {
               <CardContent className="p-6">
                 <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
                   <TrendingUp className="h-5 w-5 text-primary" />
-                  Popüler Ürünler
+                  Popular Products
                 </h3>
                 <p className="text-muted-foreground mb-4">
-                  En çok satılan ve beğenilen ürünleri keşfedin
+                  Discover best-selling and most-loved products
                 </p>
                 <Link href="/products">
                   <Button className="w-full" variant="outline">
-                    Keşfet <ArrowRight className="ml-2 h-4 w-4" />
+                    Explore <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </Link>
               </CardContent>
@@ -129,14 +129,14 @@ export default function UserHome() {
               <CardContent className="p-6">
                 <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
                   <Package className="h-5 w-5 text-primary" />
-                  Talimatlar
+                  Instructions
                 </h3>
                 <p className="text-muted-foreground mb-4">
-                  Platform hakkında bilgi ve talimatları okuyun
+                  Read information and instructions about the platform
                 </p>
                 <Link href="/instructions">
                   <Button className="w-full" variant="outline">
-                    Oku <ArrowRight className="ml-2 h-4 w-4" />
+                    Read <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </Link>
               </CardContent>

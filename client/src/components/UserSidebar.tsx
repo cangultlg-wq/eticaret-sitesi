@@ -21,7 +21,7 @@ import { useLocation } from "wouter";
 import { Link } from "wouter";
 
 const menuItems = [
-  { icon: Home, label: "Home", path: "/" },
+  { icon: Home, label: "Home", path: "/home" },
   { icon: ShoppingCart, label: "Shop", path: "/products" },
   { icon: ShoppingCart, label: "My Cart", path: "/cart" },
   { icon: Package, label: "My Orders", path: "/orders" },
@@ -49,7 +49,7 @@ export default function UserSidebar() {
     <>
       {/* Sidebar Header */}
       <div className="p-6 border-b border-sidebar-border">
-        <Link href="/">
+        <Link href="/home">
           <div className="flex items-center gap-2 cursor-pointer mb-4">
             <Sparkles className="h-6 w-6 text-primary" />
             <span className="text-xl font-bold text-sidebar-foreground">
@@ -124,7 +124,7 @@ export default function UserSidebar() {
           onClick={handleLogout}
         >
           <LogOut className="mr-2 h-5 w-5" />
-          Logout
+          Sign Out
         </Button>
       </div>
     </>
@@ -139,7 +139,7 @@ export default function UserSidebar() {
 
       {/* Mobile Menu Button */}
       <div className="md:hidden fixed top-0 left-0 right-0 z-40 bg-card border-b border-border p-4 flex items-center justify-between">
-        <Link href="/">
+        <Link href="/home">
           <div className="flex items-center gap-2 cursor-pointer">
             <Sparkles className="h-5 w-5 text-primary" />
             <span className="font-bold text-foreground">JNZ PANEL</span>

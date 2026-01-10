@@ -9,7 +9,7 @@ import { getLoginUrl } from "@/const";
 export default function Orders() {
   const { isAuthenticated } = useAuth();
 
-  const { data: orders, isLoading } = trpc.order.list.useQuery(undefined, {
+  const { data: orders = [], isLoading } = trpc.order.list.useQuery(undefined, {
     enabled: isAuthenticated,
   });
 
