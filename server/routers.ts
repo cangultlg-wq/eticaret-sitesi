@@ -576,6 +576,53 @@ export const appRouter = router({
           await db.updateOrder(input.orderId, { productCode: input.productCode, status: "completed" });
           return { success: true };
         }),
+      
+      cancel: adminProcedure
+        .input(z.object({
+          orderId: z.number(),
+          reason: z.string().optional(),
+        }))
+        .mutation(async ({ input }) => {
+          const order = await db.getOrderById(input.orderId);
+          if (!order) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "Order not found" });
+          }
+          
+          if (order.status === "completed" || order.status === "cancelled") {
+            throw new TRPCError({ code: "CONFLICT", message: "Cannot cancel completed or cancelled order" });
+          }
+          
+          const user = await db.getUserById(order.userId);
+          if (user) {
+            const currentBalance = parseFloat(user.balance || "0");
+            const refundAmount = parseFloat(order.totalAmount);
+            const newBalance = (currentBalance + refundAmount).toFixed(2);
+            await db.updateUserBalance(order.userId, parseFloat(newBalance));
+          }
+          
+          await db.updateOrder(input.orderId, { status: "cancelled" });
+          return { success: true };
+        }),
+      
+      markAsCompleted: adminProcedure
+        .input(z.object({ orderId: z.number() }))
+        .mutation(async ({ input }) => {
+          const order = await db.getOrderById(input.orderId);
+          if (!order) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "Order not found" });
+          }
+          
+          if (order.status === "completed") {
+            throw new TRPCError({ code: "CONFLICT", message: "Order is already completed" });
+          }
+          
+          if (order.status === "cancelled") {
+            throw new TRPCError({ code: "CONFLICT", message: "Cannot complete a cancelled order" });
+          }
+          
+          await db.updateOrder(input.orderId, { status: "completed" });
+          return { success: true };
+        }),
     }),
 
     // Ödeme Talepleri Yönetimi
