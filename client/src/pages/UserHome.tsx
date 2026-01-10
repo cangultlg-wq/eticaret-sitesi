@@ -19,11 +19,21 @@ export default function UserHome() {
     enabled: isAuthenticated,
   });
 
+  const { data: cartData } = trpc.cart.get.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
+
+  const { data: orders = [] } = trpc.order.list.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
+
   if (!isAuthenticated) {
     return null;
   }
 
   const balance = profile?.balance ? parseFloat(profile.balance) : 0;
+  const cartItemCount = cartData?.items?.length || 0;
+  const ordersCount = orders?.length || 0;
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -69,7 +79,7 @@ export default function UserHome() {
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">Shop</p>
-                    <p className="text-3xl font-bold text-primary">0</p>
+                    <p className="text-3xl font-bold text-primary">{cartItemCount}</p>
                   </div>
                   <div className="h-12 w-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
                     <ShoppingBag className="h-6 w-6 text-white" />
@@ -89,7 +99,7 @@ export default function UserHome() {
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">My Orders</p>
-                    <p className="text-3xl font-bold text-primary">0</p>
+                    <p className="text-3xl font-bold text-primary">{ordersCount}</p>
                   </div>
                   <div className="h-12 w-12 rounded-full bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center">
                     <Package className="h-6 w-6 text-white" />
