@@ -19,10 +19,16 @@ import { toast } from "sonner";
 export default function AdminOrders() {
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [responseText, setResponseText] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const utils = trpc.useUtils();
 
   // Fetch orders from backend
   const { data: orders, isLoading } = trpc.admin.orders.list.useQuery();
+  
+  // Filter orders by status
+  const filteredOrders = statusFilter 
+    ? orders?.filter((order: any) => order.status === statusFilter) 
+    : orders;
 
   const deleteOrderMutation = trpc.admin.orders.delete.useMutation({
     onSuccess: () => {
@@ -124,6 +130,41 @@ export default function AdminOrders() {
           </p>
         </div>
 
+        {/* Filter Section */}
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex flex-wrap gap-3">
+              <Button
+                variant={statusFilter === null ? "default" : "outline"}
+                onClick={() => setStatusFilter(null)}
+              >
+                All Orders
+              </Button>
+              <Button
+                variant={statusFilter === "pending" ? "default" : "outline"}
+                onClick={() => setStatusFilter("pending")}
+                className={statusFilter === "pending" ? "bg-yellow-600" : ""}
+              >
+                Pending
+              </Button>
+              <Button
+                variant={statusFilter === "completed" ? "default" : "outline"}
+                onClick={() => setStatusFilter("completed")}
+                className={statusFilter === "completed" ? "bg-green-600" : ""}
+              >
+                Completed
+              </Button>
+              <Button
+                variant={statusFilter === "cancelled" ? "default" : "outline"}
+                onClick={() => setStatusFilter("cancelled")}
+                className={statusFilter === "cancelled" ? "bg-red-600" : ""}
+              >
+                Cancelled
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
         {isLoading ? (
           <div className="space-y-4">
             {[...Array(3)].map((_, i) => (
@@ -135,9 +176,9 @@ export default function AdminOrders() {
               </Card>
             ))}
           </div>
-        ) : orders && orders.length > 0 ? (
+        ) : filteredOrders && filteredOrders.length > 0 ? (
           <div className="space-y-4">
-            {orders.map((order: any) => (
+            {filteredOrders.map((order: any) => (
               <Card key={order.id} className="border-2">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
