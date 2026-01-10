@@ -47,6 +47,28 @@ export default function AdminOrders() {
     },
   });
 
+  const markAsCompletedMutation = trpc.admin.orders.markAsCompleted.useMutation({
+    onSuccess: () => {
+      toast.success("Order marked as completed!");
+      utils.admin.orders.list.invalidate();
+      setSelectedOrder(null);
+    },
+    onError: (error) => {
+      toast.error(error.message || "Error marking order as completed");
+    },
+  });
+
+  const cancelOrderMutation = trpc.admin.orders.cancel.useMutation({
+    onSuccess: () => {
+      toast.success("Order cancelled and refund processed!");
+      utils.admin.orders.list.invalidate();
+      setSelectedOrder(null);
+    },
+    onError: (error) => {
+      toast.error(error.message || "Error cancelling order");
+    },
+  });
+
   const handleDeleteOrder = (orderId: number) => {
     if (confirm("Are you sure you want to delete this order?")) {
       deleteOrderMutation.mutate({ id: orderId });
@@ -254,8 +276,31 @@ export default function AdminOrders() {
                   </div>
                 </div>
 
-                {/* Delete Order */}
-                <div className="flex gap-2">
+                {/* Action Buttons */}
+                <div className="flex gap-2 flex-col">
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={() => markAsCompletedMutation.mutate({ orderId: selectedOrder.id })}
+                      disabled={markAsCompletedMutation.isPending || selectedOrder.status === "completed"}
+                      className="flex-1 bg-green-600 hover:bg-green-700"
+                    >
+                      <CheckCircle className="mr-2 h-4 w-4" />
+                      Mark as Completed
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      onClick={() => {
+                        if (confirm("Are you sure you want to cancel this order? The customer will be refunded.")) {
+                          cancelOrderMutation.mutate({ orderId: selectedOrder.id });
+                        }
+                      }}
+                      disabled={cancelOrderMutation.isPending || selectedOrder.status === "cancelled"}
+                      className="flex-1"
+                    >
+                      <XCircle className="mr-2 h-4 w-4" />
+                      Cancel Order
+                    </Button>
+                  </div>
                   <Button
                     variant="destructive"
                     onClick={() => {
