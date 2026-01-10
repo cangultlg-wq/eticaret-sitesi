@@ -9,7 +9,7 @@ const TELEGRAM_API_URL = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}`;
 
 export async function sendTelegramNotification(message: string): Promise<boolean> {
   if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_USER_ID) {
-    console.warn("Telegram credentials not configured");
+    console.warn("[Telegram] Credentials not configured");
     return false;
   }
 
@@ -27,13 +27,13 @@ export async function sendTelegramNotification(message: string): Promise<boolean
     });
 
     if (!response.ok) {
-      console.error("Telegram API error:", response.statusText);
+      console.error("[Telegram] API error:", response.statusText);
       return false;
     }
 
     return true;
   } catch (error) {
-    console.error("Failed to send Telegram notification:", error);
+    console.error("[Telegram] Failed to send notification:", error);
     return false;
   }
 }
