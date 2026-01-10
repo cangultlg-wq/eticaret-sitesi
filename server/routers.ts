@@ -573,7 +573,7 @@ export const appRouter = router({
           productCode: z.string().min(1),
         }))
         .mutation(async ({ input }) => {
-          await db.updateOrder(input.orderId, { productCode: input.productCode });
+          await db.updateOrder(input.orderId, { productCode: input.productCode, status: "completed" });
           return { success: true };
         }),
     }),
