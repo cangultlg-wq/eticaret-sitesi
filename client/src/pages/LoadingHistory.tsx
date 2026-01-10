@@ -4,23 +4,30 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CreditCard, AlertCircle, CheckCircle, Clock, XCircle } from "lucide-react";
 import { getLoginUrl } from "@/const";
+import { trpc } from "@/lib/trpc";
 
 export default function LoadingHistory() {
   const { isAuthenticated } = useAuth();
+  const { data: loadingRequests = [], isLoading } = trpc.payment.myRequests.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
 
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <a href={getLoginUrl()}>
           <button className="px-4 py-2 bg-primary text-primary-foreground rounded">
-            Giriş Yap
+            Sign In
           </button>
         </a>
       </div>
     );
   }
 
-  const loadingRequests: any[] = []; // Şimdilik boş - daha sonra API'den gelecek
+  // Calculate summary stats
+  const totalLoadings = loadingRequests?.length || 0;
+  const approvedAmount = loadingRequests?.filter((r: any) => r.status === 'approved').reduce((sum: number, r: any) => sum + parseFloat(r.amount), 0) || 0;
+  const pendingAmount = loadingRequests?.filter((r: any) => r.status === 'pending').reduce((sum: number, r: any) => sum + parseFloat(r.amount), 0) || 0;
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -38,13 +45,13 @@ export default function LoadingHistory() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "approved":
-        return <Badge className="bg-green-600">Onaylandı</Badge>;
+        return <Badge className="bg-green-600">Approved</Badge>;
       case "pending":
-        return <Badge className="bg-yellow-600">Beklemede</Badge>;
+        return <Badge className="bg-yellow-600">Pending</Badge>;
       case "rejected":
-        return <Badge className="bg-red-600">Reddedildi</Badge>;
+        return <Badge className="bg-red-600">Rejected</Badge>;
       default:
-        return <Badge>Bilinmiyor</Badge>;
+        return <Badge>Unknown</Badge>;
     }
   };
 
@@ -55,11 +62,11 @@ export default function LoadingHistory() {
       <main className="flex-1 md:ml-64 pt-16 md:pt-0">
         <div className="p-6 md:p-8">
           <div className="flex items-center justify-between mb-8">
-            <h1 className="text-4xl font-bold">Yükleme Geçmişi</h1>
+            <h1 className="text-4xl font-bold">Loading History</h1>
             <a href="/payment-request">
               <button className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 flex items-center gap-2">
                 <CreditCard className="h-4 w-4" />
-                Yeni Yükleme
+                New Loading
               </button>
             </a>
           </div>
@@ -68,20 +75,20 @@ export default function LoadingHistory() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <Card className="border-2">
               <CardContent className="p-6">
-                <p className="text-sm text-muted-foreground mb-1">Toplam Yükleme</p>
-                <p className="text-3xl font-bold text-primary">0</p>
+                <p className="text-sm text-muted-foreground mb-1">Total Loadings</p>
+                <p className="text-3xl font-bold text-primary">{totalLoadings}</p>
               </CardContent>
             </Card>
             <Card className="border-2">
               <CardContent className="p-6">
-                <p className="text-sm text-muted-foreground mb-1">Onaylanan Tutar</p>
-                <p className="text-3xl font-bold text-green-600">$0.00</p>
+                <p className="text-sm text-muted-foreground mb-1">Approved Amount</p>
+                <p className="text-3xl font-bold text-green-600">${approvedAmount.toFixed(2)}</p>
               </CardContent>
             </Card>
             <Card className="border-2">
               <CardContent className="p-6">
-                <p className="text-sm text-muted-foreground mb-1">Bekleyen Tutar</p>
-                <p className="text-3xl font-bold text-yellow-600">$0.00</p>
+                <p className="text-sm text-muted-foreground mb-1">Pending Amount</p>
+                <p className="text-3xl font-bold text-yellow-600">${pendingAmount.toFixed(2)}</p>
               </CardContent>
             </Card>
           </div>
@@ -94,11 +101,11 @@ export default function LoadingHistory() {
                   <AlertCircle className="h-16 w-16 text-muted-foreground" />
                 </div>
                 <p className="text-muted-foreground mb-4">
-                  Henüz yükleme talebiniz bulunmuyor
+                  You don't have any loading requests yet
                 </p>
                 <a href="/payment-request">
                   <button className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90">
-                    İlk Yüklemeni Yap
+                    Make Your First Loading
                   </button>
                 </a>
               </CardContent>
@@ -106,7 +113,7 @@ export default function LoadingHistory() {
           ) : (
             <Card className="border-2">
               <CardHeader>
-                <CardTitle>Yükleme Talepleri</CardTitle>
+                <CardTitle>Loading Requests</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
@@ -120,7 +127,7 @@ export default function LoadingHistory() {
                           {getStatusIcon(request.status)}
                         </div>
                         <div>
-                          <p className="font-semibold">${request.amount.toFixed(2)}</p>
+                          <p className="font-semibold">${parseFloat(request.amount).toFixed(2)}</p>
                           <p className="text-sm text-muted-foreground">
                             {new Date(request.createdAt).toLocaleDateString("tr-TR", {
                               year: "numeric",
