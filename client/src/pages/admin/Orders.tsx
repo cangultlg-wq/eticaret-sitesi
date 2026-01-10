@@ -184,7 +184,7 @@ export default function AdminOrders() {
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-lg font-bold">Order #{order.id}</h3>
+                        <h3 className="text-lg font-bold">Order #{String(order.id).padStart(1, '0')}</h3>
                         {getStatusIcon(order.status)}
                         {getStatusBadge(order.status)}
                       </div>
@@ -249,7 +249,7 @@ export default function AdminOrders() {
         <Dialog open={!!selectedOrder} onOpenChange={() => setSelectedOrder(null)}>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>Order Details - #{selectedOrder?.id}</DialogTitle>
+              <DialogTitle>Order Details - #{String(selectedOrder?.id).padStart(1, '0')}</DialogTitle>
             </DialogHeader>
             {selectedOrder && (
               <div className="space-y-6">

@@ -28,7 +28,7 @@ export default function FinancialHistory() {
   const transactions = orders?.map((order: any) => ({
     id: order.id,
     type: 'expense',
-    description: `Order #${order.id}`,
+    description: `Order #${String(order.id).padStart(1, '0')}`,
     amount: parseFloat(order.totalAmount),
     createdAt: order.createdAt,
   })) || [];

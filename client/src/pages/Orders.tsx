@@ -70,7 +70,7 @@ export default function Orders() {
                     <div className="flex items-center justify-between">
                       <CardTitle className="flex items-center gap-2">
                         <Package className="h-5 w-5" />
-                        Order #{order.id}
+                        Order #{String(order.id).padStart(1, '0')}
                       </CardTitle>
                       <Badge
                         variant={
