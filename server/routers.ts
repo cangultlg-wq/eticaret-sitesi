@@ -8,6 +8,7 @@ import * as db from "./db";
 import bcrypt from "bcryptjs";
 import { sendVerificationEmail } from "./_core/emailService";
 import { SignJWT } from "jose";
+import { sendTelegramNotification, formatOrderNotification } from "./telegram";
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -347,6 +348,15 @@ export const appRouter = router({
         // Sepeti temizle
         const cart = await db.getOrCreateCart(ctx.user.id);
         await db.clearCart(cart.id);
+        
+        // Telegram'a bildirim gönder
+        const message = formatOrderNotification({
+          id: order.id,
+          userId: order.userId,
+          totalAmount: order.totalAmount,
+          createdAt: order.createdAt,
+        });
+        await sendTelegramNotification(message);
         
         return order;
       }),
