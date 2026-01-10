@@ -43,12 +43,16 @@ export function formatOrderNotification(order: {
   userId: number;
   totalAmount: string;
   createdAt: Date;
+  customerUsername?: string;
+  customerEmail?: string;
 }): string {
   const formattedDate = new Date(order.createdAt).toLocaleString("tr-TR");
   return `
 📦 <b>YENİ SİPARİŞ GELDİ!</b>
 
 <b>Sipariş No:</b> #${order.id}
+<b>Müşteri Adı:</b> ${order.customerUsername || "Bilinmiyor"}
+<b>Müşteri Email:</b> ${order.customerEmail || "Bilinmiyor"}
 <b>Müşteri ID:</b> ${order.userId}
 <b>Tutar:</b> $${parseFloat(order.totalAmount).toFixed(2)}
 <b>Tarih:</b> ${formattedDate}
