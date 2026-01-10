@@ -9,7 +9,8 @@ import {
   TrendingUp, 
   Package,
   CreditCard,
-  ArrowRight
+  ArrowRight,
+  Calendar
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -34,6 +35,14 @@ export default function UserHome() {
   const balance = profile?.balance ? parseFloat(profile.balance) : 0;
   const cartItemCount = cartData?.items?.length || 0;
   const ordersCount = orders?.length || 0;
+  
+  // Calculate orders in last 30 days
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+  const last30DaysOrders = orders?.filter((order: any) => {
+    const orderDate = new Date(order.createdAt);
+    return orderDate >= thirtyDaysAgo;
+  }).length || 0;
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -73,21 +82,21 @@ export default function UserHome() {
               </CardContent>
             </Card>
 
-            {/* Shopping Card */}
+            {/* Last 30 Days Orders Card */}
             <Card className="border-2 hover:shadow-lg transition-shadow">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <p className="text-sm text-muted-foreground mb-1">Shop</p>
-                    <p className="text-3xl font-bold text-primary">{cartItemCount}</p>
+                    <p className="text-sm text-muted-foreground mb-1">Last 30 Days</p>
+                    <p className="text-3xl font-bold text-primary">{last30DaysOrders}</p>
                   </div>
                   <div className="h-12 w-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
-                    <ShoppingBag className="h-6 w-6 text-white" />
+                    <Calendar className="h-6 w-6 text-white" />
                   </div>
                 </div>
-                <Link href="/products">
+                <Link href="/orders">
                   <Button size="sm" className="w-full">
-                    View Products
+                    View Orders
                   </Button>
                 </Link>
               </CardContent>
