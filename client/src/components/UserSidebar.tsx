@@ -42,7 +42,7 @@ export default function UserSidebar() {
 
   const handleLogout = async () => {
     await logout();
-    window.location.href = "/";
+    window.location.href = "/auth";
   };
 
   const sidebarContent = (

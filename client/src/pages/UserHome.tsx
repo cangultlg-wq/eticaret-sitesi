@@ -1,9 +1,10 @@
-import { useAuth } from "@/_core/hooks/useAuth";
 import UserSidebar from "@/components/UserSidebar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { useLocation } from "wouter";
 import { 
   ShoppingBag, 
   TrendingUp, 
@@ -16,6 +17,12 @@ import { Link } from "wouter";
 
 export default function UserHome() {
   const { user, isAuthenticated } = useAuth();
+  const [, setLocation] = useLocation();
+
+  if (!isAuthenticated) {
+    setLocation("/auth");
+    return null;
+  }
   const { data: profile } = trpc.user.profile.useQuery(undefined, {
     enabled: isAuthenticated,
   });
@@ -28,9 +35,7 @@ export default function UserHome() {
     enabled: isAuthenticated,
   });
 
-  if (!isAuthenticated) {
-    return null;
-  }
+
 
   const balance = profile?.balance ? parseFloat(profile.balance) : 0;
   const cartItemCount = cartData?.items?.length || 0;

@@ -22,11 +22,11 @@ export default function ForgotPassword() {
     try {
       const result = await forgotPasswordMutation.mutateAsync({ email });
       if (result.success) {
-        toast.success("Şifre sıfırlama linki email adresinize gönderildi!");
+        toast.success("Password reset link has been sent to your email!");
         setSubmitted(true);
       }
     } catch (error: any) {
-      toast.error(error.message || "Bir hata oluştu");
+      toast.error(error.message || "An error occurred");
     } finally {
       setIsLoading(false);
     }
@@ -42,12 +42,12 @@ export default function ForgotPassword() {
             </div>
           </div>
           <CardTitle className="text-2xl text-center">
-            Şifremi Unuttum
+            Forgot Password
           </CardTitle>
           <CardDescription className="text-center">
             {submitted
-              ? "Email adresinizi kontrol edin"
-              : "Şifre sıfırlama linki almak için email adresinizi girin"}
+              ? "Check your email for the reset link"
+              : "Enter your email address to receive a password reset link"}
           </CardDescription>
         </CardHeader>
 
@@ -75,16 +75,16 @@ export default function ForgotPassword() {
                 disabled={isLoading}
                 className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
               >
-                {isLoading ? "Gönderiliyor..." : "Şifre Sıfırlama Linki Gönder"}
+                {isLoading ? "Sending..." : "Send Password Reset Link"}
               </Button>
             </form>
           ) : (
             <div className="space-y-4 text-center">
               <p className="text-sm text-muted-foreground">
-                Şifre sıfırlama linki email adresinize gönderildi. Lütfen email'inizi kontrol edin ve linke tıklayın.
+                A password reset link has been sent to your email. Please check your email and click the link.
               </p>
               <p className="text-xs text-muted-foreground">
-                Link 24 saat geçerlidir.
+                The link is valid for 24 hours.
               </p>
             </div>
           )}
@@ -95,7 +95,7 @@ export default function ForgotPassword() {
               className="text-blue-500 hover:text-blue-400 font-medium flex items-center justify-center gap-2 mx-auto"
             >
               <ArrowLeft className="w-4 h-4" />
-              Giriş Sayfasına Dön
+              Back to Login
             </button>
           </div>
         </CardContent>
