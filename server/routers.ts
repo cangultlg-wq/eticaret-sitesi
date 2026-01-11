@@ -350,14 +350,11 @@ export const appRouter = router({
         await db.clearCart(cart.id);
         
         // Telegram'a bildirim gönder
-        const customer = await db.getUserById(ctx.user.id);
         const message = formatOrderNotification({
           id: order.id,
           userId: order.userId,
           totalAmount: order.totalAmount,
           createdAt: order.createdAt,
-          customerUsername: customer?.name || undefined,
-          customerEmail: customer?.email || undefined,
         });
         await sendTelegramNotification(message);
         
